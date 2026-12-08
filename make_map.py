@@ -110,9 +110,9 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div id="err" style="color:#ff8080"></div>
 <script>window.onerror=m=>{document.getElementById("err").textContent="خطأ: "+m}</script>
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
-<div style="position:relative"><div id="map"></div>
+<div style="position:relative"><div id="map"></div><div id="section" style="display:none;height:62vh;direction:ltr"></div>
 </div>
-<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button></div>
+<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button onclick="side()">عرض جانبي</button> <button onclick="normal()">عرض مائل</button></div>
 <div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
 <label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
@@ -137,6 +137,7 @@ function draw(){
     z:rows.map(()=>0.05),text:rows.map(r=>r.city+" "+best(r)),textposition:rows.map(r=>({"الجبيل":"top center","الدمام":"top center","الأحساء":"middle left","الدوحة":"middle right"})[r.city]||"top center"),textfont:{color:"#fff",size:11},
     marker:{size:8,color:rows.map(best),cmin:0,cmax:100,colorscale:[[0,"#aaa"],[0.5,"#ffb000"],[1,"#e0218a"]]}};
   const Z=mb=>[925,850,700,500,300,200].indexOf(mb)+2;
+  const COL={925:"#7dff7d",850:"#c8ff5a",700:"#ffe14d",500:"#ffad33",300:"#ff7ad9",200:"#c59bff"};
   const kind=l=>l.mb<=300&&l.kt>=70?["diamond","#ff4d4d"]:l.mb>=850&&l.kt>=25?["cross","#ffa500"]:l.rh>=80?["square","#18c6ff"]:l.rh<=30?["circle","#c98a3d"]:["circle","#bbb"];
   const note=l=>{const a=[l.rh>=80?"رطب (غيوم محتملة)":l.rh<=30?"جاف":"رطوبة متوسطة"];
     if(l.mb<=300&&l.kt>=70)a.push("تيار نفاث");else if(l.mb>=850&&l.kt>=25)a.push("رياح قوية");return a.join("، ");};
@@ -145,9 +146,13 @@ function draw(){
   const on=[...document.querySelectorAll(".band:checked")].flatMap(b=>b.value.split(",").map(Number));
   const inView=n=>C[n][1]>=x0&&C[n][1]<=x1&&C[n][0]>=y0&&C[n][0]<=y1;
   const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:B.x.map(v=>v===null?null:0.03),line:{color:"#111",width:3}};
-  const frames=L[t][names[0]].filter(l=>on.includes(l.mb)).map(l=>({type:"scatter3d",mode:"lines+text",hoverinfo:"skip",
-    x:[x0+0.3*(x1-x0),x1,x1,x0,x0,x0+0.3*(x1-x0)],y:[y0,y0,y1,y1,y0,y0],z:Array(6).fill(Z(l.mb)),line:{color:"#7aa7c7",width:2},
-    text:["<b>"+l.mb+"mb "+l.ft/1000+"k ft</b>"],textposition:"top center",textfont:{size:11,color:"#fff"}}));
+  const frames=L[t][names[0]].filter(l=>on.includes(l.mb)).map(l=>({type:"scatter3d",mode:"lines",hoverinfo:"skip",
+    x:[x0,x1,x1,x0,x0],y:[y0,y0,y1,y1,y0],z:Array(5).fill(Z(l.mb)),line:{color:COL[l.mb],width:2},}));
+  const rx=view?48:44.5, ry=view?26:25.5, shown=Object.keys(COL).map(Number).filter(m=>on.includes(m));
+  const ruler={type:"scatter3d",mode:"lines+markers+text",hoverinfo:"skip",x:[rx,...shown.map(()=>rx)],y:[ry,...shown.map(()=>ry)],
+    z:[0,...shown.sort((a,b)=>b-a).map(Z)],line:{color:"#fff",width:3},marker:{size:[0,...shown.map(()=>4)],color:["#fff",...shown.map(m=>COL[m])]},
+    text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
+    textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
@@ -157,16 +162,28 @@ function draw(){
   const city=$("city").value;
   $("levels").innerHTML="<h4>طبقات الجو فوق "+city+"</h4><table><tr><th>mb</th><th>قدم</th><th>الرطوبة</th><th>الرياح (عقدة)</th><th>الحالة</th></tr>"+
     [...L[t][city]].reverse().map(l=>l.ft>height(city)?"<tr><td>"+l.mb+"</td><td>"+l.ft+"</td><td>"+l.rh+"%</td><td>"+l.kt+"</td><td>"+note(l)+"</td></tr>":"").join("")+"</table>";
+  if(flat){const pts=names.flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
+    Plotly.react("section",[{type:"scatter",mode:"markers",x:pts.map(a=>a.n),y:pts.map(a=>Z(a.mb)),text:pts.map(note),hoverinfo:"x+text",
+      marker:{size:16,symbol:pts.map(a=>kind(a)[0]),color:pts.map(a=>kind(a)[1])}}],
+      {margin:{l:105,r:10,t:10,b:40},paper_bgcolor:"#0f1720",plot_bgcolor:"#0f1720",font:{color:"#eee"},
+       xaxis:{categoryorder:"array",categoryarray:names,range:[-0.5,names.length-0.5]},
+       yaxis:{range:[1.5,7.5],tickvals:shown.map(Z),ticktext:shown.map(m=>m+"mb "+L[t][names[0]].find(l=>l.mb===m).ft/1000+"k ft"),gridcolor:"#456"}},
+      {responsive:true,displayModeBar:false});}
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
     f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
-  Plotly.react("map",[ground,border,points,...frames,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+  Plotly.react("map",[ground,border,points,...frames,ruler,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
     scene:{xaxis:{title:{text:"الطول"},range:[x0,x1]},yaxis:{title:{text:"العرض"},range:[y0,y1]},zaxis:{title:{text:""},range:[0,7.4],showticklabels:false},
     aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
 const HOME={x:0,y:-1.9,z:1.3};
 let view=0;
 function setView(v){view=v;draw();}
+let flat=false;
+function show(f){flat=f;$("map").style.display=f?"none":"block";$("section").style.display=f?"block":"none";
+  $("zoom").style.display=f?"none":"flex";draw();if(!f)Plotly.Plots.resize("map");}
+function side(){show(true);}
+function normal(){show(false);}
 document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
