@@ -112,7 +112,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
 <div style="position:relative"><div id="map"></div><div id="section" style="display:none;height:62vh;direction:ltr"></div>
 </div>
-<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button onclick="side()">عرض جانبي</button> <button onclick="normal()">عرض مائل</button></div>
+<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button id="side" onclick="side()">عرض جانبي</button></div>
 <div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
 <label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
@@ -142,7 +142,7 @@ function draw(){
   const note=l=>{const a=[l.rh>=80?"رطب (غيوم محتملة)":l.rh<=30?"جاف":"رطوبة متوسطة"];
     if(l.mb<=300&&l.kt>=70)a.push("تيار نفاث");else if(l.mb>=850&&l.kt>=25)a.push("رياح قوية");return a.join("، ");};
   const [x0,x1,y0,y1]=view?[47,53,23.5,28.5]:[32,62,10,35];
-  $("all").style.background=view?"#dde":"#ffb000";$("east").style.background=view?"#ffb000":"#dde";
+  [["all",!flat&&!view],["east",!flat&&view],["side",flat]].forEach(([id,a])=>$(id).style.background=a?"#ffb000":"#dde");
   const on=[...document.querySelectorAll(".band:checked")].flatMap(b=>b.value.split(",").map(Number));
   const inView=n=>C[n][1]>=x0&&C[n][1]<=x1&&C[n][0]>=y0&&C[n][0]<=y1;
   const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:B.x.map(v=>v===null?null:0.03),line:{color:"#111",width:3}};
@@ -178,12 +178,11 @@ function draw(){
 }
 const HOME={x:0,y:-1.9,z:1.3};
 let view=0;
-function setView(v){view=v;draw();}
+function setView(v){view=v;show(false);}
 let flat=false;
 function show(f){flat=f;$("map").style.display=f?"none":"block";$("section").style.display=f?"block":"none";
   $("zoom").style.display=f?"none":"flex";draw();if(!f)Plotly.Plots.resize("map");}
 function side(){show(true);}
-function normal(){show(false);}
 document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
