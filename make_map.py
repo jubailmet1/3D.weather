@@ -1,6 +1,8 @@
 """يبني site/index.html: تضاريس GFS ثلاثية الأبعاد مع درجات الضباب."""
 import json
 from pathlib import Path
+import math, time
+from datetime import datetime
 import requests
 import eccodes as ec
 from plotly.offline import get_plotlyjs
@@ -35,14 +37,48 @@ def terrain():
     return {"x": lons, "y": lats, "z": z, "color": color}
 
 
+LEVELS = {925: 2500, 850: 5000, 700: 10000, 500: 18000, 300: 30000, 200: 39000}
+
+
+def levels(results):
+    """رطوبة ورياح كل مستوى ضغط لكل مدينة، من نفس دورة النتائج."""
+    times = sorted({r["valid_utc"] for r in results})
+    cycle = datetime.fromisoformat(times[0])
+    out = {}
+    for valid in times:
+        hour = int((datetime.fromisoformat(valid) - cycle).total_seconds() // 3600)
+        params = {"dir": f"/gfs.{cycle:%Y%m%d}/{cycle:%H}/atmos",
+                  "file": f"gfs.t{cycle:%H}z.pgrb2.0p25.f{hour:03d}",
+                  "subregion": "", "leftlon": 32, "rightlon": 62,
+                  "toplat": 35, "bottomlat": 10,
+                  "var_RH": "on", "var_UGRD": "on", "var_VGRD": "on"}
+        params.update({f"lev_{mb}_mb": "on" for mb in LEVELS})
+        time.sleep(10)
+        r = requests.get(URL, params=params, timeout=120)
+        r.raise_for_status()
+        Path("levels.grib2").write_bytes(r.content)
+        raw = {}
+        with open("levels.grib2", "rb") as f:
+            while (g := ec.codes_grib_new_from_file(f)) is not None:
+                key = (ec.codes_get(g, "shortName"), ec.codes_get(g, "level"))
+                for city, (lat, lon, _) in CITIES.items():
+                    raw[(city, *key)] = ec.codes_grib_find_nearest(g, lat, lon)[0].value
+                ec.codes_release(g)
+        out[valid] = {city: [{"mb": mb, "ft": ft, "rh": round(raw[city, "r", mb]),
+                              "kt": round(math.hypot(raw[city, "u", mb], raw[city, "v", mb]) * 1.94384)}
+                             for mb, ft in LEVELS.items()] for city in CITIES}
+    return out
+
+
 PAGE = """<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خريطة الضباب 3D</title>
 <script>__PLOTLY__</script>
 <style>body{margin:0;padding:10px;font-family:sans-serif;background:#0f1720;color:#eee}
-#map{height:60vh;direction:ltr}
-#zoom{position:absolute;left:4px;top:4px;z-index:5;display:flex;flex-direction:column;gap:8px}
+#map{height:75vh;direction:ltr}
+#zoom{position:absolute;right:4px;top:4px;z-index:5;display:flex;flex-direction:column;gap:8px}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid #456;padding:5px}
 #zoom button{width:46px;height:46px;font-size:26px;border:0;border-radius:8px;background:#fffd;color:#111}input,select{width:100%;margin:6px 0;font-size:16px}</style>
 </head><body>
 <h3>خريطة الضباب 3D (تجريبية)</h3>
@@ -50,10 +86,10 @@ PAGE = """<!doctype html>
 <script>window.onerror=m=>{document.getElementById("err").textContent="خطأ: "+m}</script>
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
 <div style="position:relative"><div id="map"></div>
-<div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div></div><select id="city"></select><div id="info"></div>
+<div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div></div><select id="city"></select><div id="levels"></div><div id="info"></div>
 <p><small>المصدر: NOAA GFS. الدرجة ليست احتمالا، ولا تستخدم لقرارات السلامة.</small></p>
 <script>
-const T=__TERRAIN__, R=__RESULTS__, C=__CITIES__;
+const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, C=__CITIES__;
 const times=[...new Set(R.map(r=>r.valid_utc))], names=Object.keys(C), $=id=>document.getElementById(id);
 $("slider").max=times.length-1;
 names.forEach(n=>$("city").add(new Option(n,n)));
@@ -68,15 +104,27 @@ function draw(){
   const points={type:"scatter3d",mode:"markers+text",x:rows.map(r=>C[r.city][1]),y:rows.map(r=>C[r.city][0]),
     z:rows.map(r=>height(r.city)+500),text:rows.map(r=>r.city+" "+best(r)),textposition:"top center",textfont:{color:"#fff"},
     marker:{size:8,color:rows.map(best),cmin:0,cmax:100,colorscale:[[0,"#aaa"],[0.5,"#ffb000"],[1,"#e0218a"]]}};
-  const ft=[0,2500,5000,10000], labels=["السطح","≈925mb / 2500ft","≈850mb / 5000ft","≈700mb / 10000ft"];
+  const note=l=>{const a=[l.rh>=80?"رطب (غيوم محتملة)":l.rh<=30?"جاف":"رطوبة متوسطة"];
+    if(l.mb<=300&&l.kt>=70)a.push("تيار نفاث");else if(l.mb>=850&&l.kt>=25)a.push("رياح قوية");return a.join("، ");};
+  const x0=T.x[0],x1=T.x[T.x.length-1],y0=T.y[0],y1=T.y[T.y.length-1];
+  const frames=L[t][names[0]].map(l=>({type:"scatter3d",mode:"lines+text",hoverinfo:"skip",
+    x:[x0+9,x1,x1,x0,x0,x0+9],y:[y0,y0,y1,y1,y0,y0],z:Array(6).fill(l.ft),line:{color:"#7aa7c7",width:2},
+    text:["<b>"+l.mb+"mb "+l.ft/1000+"k ft</b>"],textposition:"top center",textfont:{size:11,color:"#fff"}}));
+  const air=names.flatMap(n=>L[t][n].filter(l=>l.ft>height(n)).map(l=>({n,...l})));
+  const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>a.ft),
+    text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
+    marker:{size:5,color:air.map(a=>a.rh),cmin:0,cmax:100,colorscale:[[0,"#c98a3d"],[0.5,"#ddd"],[1,"#18c6ff"]]}};
+  const city=$("city").value;
+  $("levels").innerHTML="<h4>طبقات الجو فوق "+city+"</h4><table><tr><th>mb</th><th>قدم</th><th>الرطوبة</th><th>الرياح (عقدة)</th><th>الحالة</th></tr>"+
+    [...L[t][city]].reverse().map(l=>l.ft>height(city)?"<tr><td>"+l.mb+"</td><td>"+l.ft+"</td><td>"+l.rh+"%</td><td>"+l.kt+"</td><td>"+note(l)+"</td></tr>":"").join("")+"</table>";
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
     f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
-  Plotly.react("map",[ground,points],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
-    scene:{xaxis:{title:{text:"الطول"}},yaxis:{title:{text:"العرض"}},zaxis:{title:{text:"الارتفاع"},range:[0,13000],tickvals:ft,ticktext:labels},
-    aspectmode:"manual",aspectratio:{x:1.2,y:1,z:0.35},camera:{eye:{x:0,y:-1.4,z:1.1}}}},{responsive:true,displayModeBar:false});
+  Plotly.react("map",[ground,points,...frames,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+    scene:{xaxis:{title:{text:"الطول"}},yaxis:{title:{text:"العرض"}},zaxis:{title:{text:""},range:[0,42000],showticklabels:false},
+    aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
-const HOME={x:0,y:-1.4,z:1.1};
+const HOME={x:0,y:-2.6,z:0.4};
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
   const d=Math.hypot(e.x-c.x,e.y-c.y,e.z-c.z), f=Math.min(Math.max(d*k,0.3),4)/d;
@@ -90,7 +138,7 @@ def main():
     results = json.loads(Path("results.json").read_text(encoding="utf-8"))
     html = PAGE
     for key, data in (("__TERRAIN__", terrain()), ("__RESULTS__", results),
-                      ("__CITIES__", CITIES)):
+                      ("__CITIES__", CITIES), ("__LEVELS__", levels(results))):
         html = html.replace(key, json.dumps(data, ensure_ascii=False))
     html = html.replace("__PLOTLY__", get_plotlyjs())
     Path("site").mkdir(exist_ok=True)
