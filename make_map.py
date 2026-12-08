@@ -70,6 +70,28 @@ def levels(results):
     return out
 
 
+BORDERS = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+           "master/geojson/ne_50m_admin_0_boundary_lines_land.geojson")
+
+
+def borders():
+    """حدود الدول من Natural Earth (ملكية عامة)، مقصوصة على المنطقة."""
+    r = requests.get(BORDERS, timeout=120)
+    r.raise_for_status()
+    x, y = [], []
+    for feature in r.json()["features"]:
+        g = feature["geometry"]
+        lines = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+        for line in lines:
+            for lon, lat in line:
+                inside = 32 <= lon <= 62 and 10 <= lat <= 35
+                x.append(round(lon, 2) if inside else None)
+                y.append(round(lat, 2) if inside else None)
+            x.append(None)
+            y.append(None)
+    return {"x": x, "y": y}
+
+
 PAGE = """<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -80,7 +102,9 @@ PAGE = """<!doctype html>
 #zoom{display:flex;justify-content:center;gap:10px;margin:4px}
 #zoom button{width:40px;height:34px;font-size:20px;border:0;border-radius:6px;background:#dde;color:#111}
 input,select{width:100%;margin:6px 0;font-size:16px}
-table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid #456;padding:5px}</style>
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid #456;padding:5px}
+.bar{display:flex;justify-content:center;gap:12px;margin:6px}.bar button{padding:8px;border-radius:6px;border:0}
+.bar input{width:auto}</style>
 </head><body>
 <h3>خريطة الضباب 3D (تجريبية)</h3>
 <div id="err" style="color:#ff8080"></div>
@@ -88,12 +112,16 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
 <div style="position:relative"><div id="map"></div>
 </div>
+<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button></div>
+<div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
+<label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
+<label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
 <div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div>
 <div style="font-size:13px;text-align:center"><span style="color:#18c6ff">■</span> رطب/غيوم محتملة · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية<br>دائرة المدينة على الأرض: درجة الضباب</div>
 <select id="city"></select><div id="levels"></div><div id="info"></div>
 <p><small>المصدر: NOAA GFS. الدرجة ليست احتمالا، ولا تستخدم لقرارات السلامة.</small></p>
 <script>
-const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, C=__CITIES__;
+const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, B=__BORDERS__, C=__CITIES__;
 const times=[...new Set(R.map(r=>r.valid_utc))], names=Object.keys(C), $=id=>document.getElementById(id);
 $("slider").max=times.length-1;
 names.forEach(n=>$("city").add(new Option(n,n)));
@@ -106,33 +134,40 @@ function draw(){
   const ground={type:"surface",x:T.x,y:T.y,z:T.z.map(r=>r.map(()=>0)),surfacecolor:T.color,cmin:-1500,cmax:9000,showscale:false,hoverinfo:"x+y",
     colorscale:[[0,"#1d5f99"],[0.13,"#1d5f99"],[0.14,"#4f8f4a"],[0.3,"#c9b26b"],[0.6,"#8c5a32"],[1,"#f2f2f2"]]};
   const points={type:"scatter3d",mode:"markers+text",x:rows.map(r=>C[r.city][1]),y:rows.map(r=>C[r.city][0]),
-    z:rows.map(()=>0.05),text:rows.map(r=>r.city+" "+best(r)),textposition:rows.map(r=>({"الجبيل":"top center","الدمام":"middle left","الأحساء":"bottom left","الدوحة":"middle right"})[r.city]||"top center"),textfont:{color:"#fff",size:11},
+    z:rows.map(()=>0.05),text:rows.map(r=>r.city+" "+best(r)),textposition:rows.map(r=>({"الجبيل":"top center","الدمام":"top center","الأحساء":"middle left","الدوحة":"middle right"})[r.city]||"top center"),textfont:{color:"#fff",size:11},
     marker:{size:8,color:rows.map(best),cmin:0,cmax:100,colorscale:[[0,"#aaa"],[0.5,"#ffb000"],[1,"#e0218a"]]}};
-  const Z=mb=>[925,850,700,500,300,200].indexOf(mb)+1;
+  const Z=mb=>[925,850,700,500,300,200].indexOf(mb)+2;
   const kind=l=>l.mb<=300&&l.kt>=70?["diamond","#ff4d4d"]:l.mb>=850&&l.kt>=25?["cross","#ffa500"]:l.rh>=80?["square","#18c6ff"]:l.rh<=30?["circle","#c98a3d"]:["circle","#bbb"];
   const note=l=>{const a=[l.rh>=80?"رطب (غيوم محتملة)":l.rh<=30?"جاف":"رطوبة متوسطة"];
     if(l.mb<=300&&l.kt>=70)a.push("تيار نفاث");else if(l.mb>=850&&l.kt>=25)a.push("رياح قوية");return a.join("، ");};
-  const x0=T.x[0],x1=T.x[T.x.length-1],y0=T.y[0],y1=T.y[T.y.length-1];
-  const frames=L[t][names[0]].map(l=>({type:"scatter3d",mode:"lines+text",hoverinfo:"skip",
-    x:[x0+9,x1,x1,x0,x0,x0+9],y:[y0,y0,y1,y1,y0,y0],z:Array(6).fill(Z(l.mb)),line:{color:"#7aa7c7",width:2},
+  const [x0,x1,y0,y1]=view?[47,53,23.5,28.5]:[32,62,10,35];
+  $("all").style.background=view?"#dde":"#ffb000";$("east").style.background=view?"#ffb000":"#dde";
+  const on=[...document.querySelectorAll(".band:checked")].flatMap(b=>b.value.split(",").map(Number));
+  const inView=n=>C[n][1]>=x0&&C[n][1]<=x1&&C[n][0]>=y0&&C[n][0]<=y1;
+  const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:B.x.map(v=>v===null?null:0.03),line:{color:"#111",width:3}};
+  const frames=L[t][names[0]].filter(l=>on.includes(l.mb)).map(l=>({type:"scatter3d",mode:"lines+text",hoverinfo:"skip",
+    x:[x0+0.3*(x1-x0),x1,x1,x0,x0,x0+0.3*(x1-x0)],y:[y0,y0,y1,y1,y0,y0],z:Array(6).fill(Z(l.mb)),line:{color:"#7aa7c7",width:2},
     text:["<b>"+l.mb+"mb "+l.ft/1000+"k ft</b>"],textposition:"top center",textfont:{size:11,color:"#fff"}}));
-  const air=names.flatMap(n=>L[t][n].filter(l=>l.ft>height(n)).map(l=>({n,...l})));
+  const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
     marker:{size:6,symbol:air.map(a=>kind(a)[0]),color:air.map(a=>kind(a)[1])}};
   const poles={type:"scatter3d",mode:"lines",hoverinfo:"skip",line:{color:"#ffffff",width:2},opacity:0.5,
-    x:names.flatMap(n=>[C[n][1],C[n][1],null]),y:names.flatMap(n=>[C[n][0],C[n][0],null]),z:names.flatMap(()=>[0,6,null])};
+    x:names.flatMap(n=>[C[n][1],C[n][1],null]),y:names.flatMap(n=>[C[n][0],C[n][0],null]),z:names.flatMap(()=>[0,7,null])};
   const city=$("city").value;
   $("levels").innerHTML="<h4>طبقات الجو فوق "+city+"</h4><table><tr><th>mb</th><th>قدم</th><th>الرطوبة</th><th>الرياح (عقدة)</th><th>الحالة</th></tr>"+
     [...L[t][city]].reverse().map(l=>l.ft>height(city)?"<tr><td>"+l.mb+"</td><td>"+l.ft+"</td><td>"+l.rh+"%</td><td>"+l.kt+"</td><td>"+note(l)+"</td></tr>":"").join("")+"</table>";
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
     f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
-  Plotly.react("map",[ground,points,...frames,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
-    scene:{xaxis:{title:{text:"الطول"}},yaxis:{title:{text:"العرض"}},zaxis:{title:{text:""},range:[0,6.4],showticklabels:false},
+  Plotly.react("map",[ground,border,points,...frames,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+    scene:{xaxis:{title:{text:"الطول"},range:[x0,x1]},yaxis:{title:{text:"العرض"},range:[y0,y1]},zaxis:{title:{text:""},range:[0,7.4],showticklabels:false},
     aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
-const HOME={x:0,y:-2.4,z:0.7};
+const HOME={x:0,y:-1.9,z:1.3};
+let view=0;
+function setView(v){view=v;draw();}
+document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
   const d=Math.hypot(e.x-c.x,e.y-c.y,e.z-c.z), f=Math.min(Math.max(d*k,0.3),4)/d;
@@ -146,7 +181,7 @@ def main():
     results = json.loads(Path("results.json").read_text(encoding="utf-8"))
     html = PAGE
     for key, data in (("__TERRAIN__", terrain()), ("__RESULTS__", results),
-                      ("__CITIES__", CITIES), ("__LEVELS__", levels(results))):
+                      ("__CITIES__", CITIES), ("__LEVELS__", levels(results)), ("__BORDERS__", borders())):
         html = html.replace(key, json.dumps(data, ensure_ascii=False))
     html = html.replace("__PLOTLY__", get_plotlyjs())
     Path("site").mkdir(exist_ok=True)
