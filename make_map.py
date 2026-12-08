@@ -6,7 +6,8 @@ from datetime import datetime
 import requests
 import eccodes as ec
 from plotly.offline import get_plotlyjs
-from download import CITIES, URL, latest_cycle
+from download import CITIES, URL, latest_cycle, fetch, variables
+from fog_score import score_fog
 
 
 def terrain():
@@ -92,6 +93,61 @@ def borders():
     return {"x": x, "y": y}
 
 
+def fields():
+    """يقرأ gfs.grib2: كل متغير كقاموس (عرض, طول) -> قيمة."""
+    out = {}
+    with open("gfs.grib2", "rb") as f:
+        while (g := ec.codes_grib_new_from_file(f)) is not None:
+            if ec.codes_get(g, "stepType") == "instant":
+                key = (ec.codes_get(g, "shortName"), ec.codes_get(g, "typeOfLevel"))
+                out[key] = {(round(float(a), 2), round(float(o), 2)): float(v)
+                            for a, o, v in zip(ec.codes_get_array(g, "latitudes"),
+                                               ec.codes_get_array(g, "longitudes"),
+                                               ec.codes_get_array(g, "values"))}
+            ec.codes_release(g)
+    return out
+
+
+def grid(results, ground):
+    """درجة الضباب الإشعاعي والانجرافي على شبكة 0.5 درجة (من 25 فأعلى)."""
+    sea, high = set(), set()
+    for i, lat in enumerate(ground["y"]):
+        for j, lon in enumerate(ground["x"]):
+            if ground["color"][i][j] == -1500:
+                sea.add((lat, lon))
+            if ground["z"][i][j] > 2000:  # بالقدم: 925mb قريب من الأرض
+                high.add((lat, lon))
+    times = sorted({r["valid_utc"] for r in results})
+    cycle = datetime.fromisoformat(times[0])
+    out = {}
+    for valid in times:
+        when = datetime.fromisoformat(valid)
+        time.sleep(10)
+        fetch(cycle, int((when - cycle).total_seconds() // 3600))
+        data = fields()
+        cells = []
+        for lat in [10 + i * 0.5 for i in range(51)]:
+            for lon in [32 + j * 0.5 for j in range(61)]:
+                p = {k: v[lat, lon] for k, v in data.items()}
+                values = variables(p, None, when)
+                # رياح البحر: هل توجد نقطة بحرية على بعد 25-100 كم عكس الريح؟
+                u, v = p["10u", "heightAboveGround"], p["10v", "heightAboveGround"]
+                speed = math.hypot(u, v) or 1
+                values["onshore"] = int(any(
+                    (round((lat - v / speed * d) * 4) / 4,
+                     round((lon - u / speed * d) * 4) / 4) in sea
+                    for d in (0.25, 0.5, 1.0)))
+                if (lat, lon) in high:
+                    values["inversion"] = None
+                fog = score_fog(values)
+                rad, adv = fog["إشعاعي"]["score"], fog["انجرافي"]["score"]
+                if max(rad, adv) >= 25:
+                    cells.append([lon, lat, rad, adv])
+        out[valid] = cells
+        print(valid, "نقاط ملونة:", len(cells))
+    return out
+
+
 PAGE = """<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,12 +172,13 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
 <label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
+<div id="fognote" style="text-align:center;font-size:13px"></div>
 <div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div>
 <div style="font-size:13px;text-align:center"><span style="color:#18c6ff">■</span> رطب/غيوم محتملة · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية<br>دائرة المدينة على الأرض: درجة الضباب</div>
 <select id="city"></select><div id="levels"></div><div id="info"></div>
 <p><small>المصدر: NOAA GFS. الدرجة ليست احتمالا، ولا تستخدم لقرارات السلامة.</small></p>
 <script>
-const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, B=__BORDERS__, C=__CITIES__;
+const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, B=__BORDERS__, G=__GRID__, C=__CITIES__;
 const times=[...new Set(R.map(r=>r.valid_utc))], names=Object.keys(C), $=id=>document.getElementById(id);
 $("slider").max=times.length-1;
 names.forEach(n=>$("city").add(new Option(n,n)));
@@ -153,6 +210,13 @@ function draw(){
     z:[0,...shown.sort((a,b)=>b-a).map(Z)],line:{color:"#fff",width:3},marker:{size:[0,...shown.map(()=>4)],color:["#fff",...shown.map(m=>COL[m])]},
     text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
     textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
+  const cells=G[t].filter(c=>c[0]>=x0&&c[0]<=x1&&c[1]>=y0&&c[1]<=y1);
+  const layer=(i,rgb)=>{const d=cells.filter(c=>i===2?c[2]>=c[3]:c[3]>c[2]);
+    return {type:"scatter3d",mode:"markers",x:d.map(c=>c[0]),y:d.map(c=>c[1]),z:d.map(()=>0.04),
+      text:d.map(c=>(i===2?"إشعاعي ":"انجرافي ")+c[i]),hoverinfo:"text",
+      marker:{symbol:"square",size:view?11:4,color:d.map(c=>"rgba("+rgb+","+(0.25+0.75*c[i]/100).toFixed(2)+")")}};};
+  $("fognote").innerHTML='تلوين الأرض: <span style="color:#ff2fa0">■</span> إشعاعي · <span style="color:#a45cff">■</span> انجرافي (الأغمق أقوى)'+
+    (cells.length?"":"<br>لا توجد نقاط بدرجة 25 فأعلى هنا في هذا الوقت");
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
@@ -172,7 +236,7 @@ function draw(){
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
     f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
-  Plotly.react("map",[ground,border,points,...frames,ruler,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+  Plotly.react("map",[ground,layer(2,"255,47,160"),layer(3,"140,50,230"),border,points,...frames,ruler,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
     scene:{xaxis:{title:{text:"الطول"},range:[x0,x1]},yaxis:{title:{text:"العرض"},range:[y0,y1]},zaxis:{title:{text:""},range:[0,7.4],showticklabels:false},
     aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
@@ -196,7 +260,8 @@ draw();
 def main():
     results = json.loads(Path("results.json").read_text(encoding="utf-8"))
     html = PAGE
-    for key, data in (("__TERRAIN__", terrain()), ("__RESULTS__", results),
+    ground = terrain()
+    for key, data in (("__TERRAIN__", ground), ("__GRID__", grid(results, ground)), ("__RESULTS__", results),
                       ("__CITIES__", CITIES), ("__LEVELS__", levels(results)), ("__BORDERS__", borders())):
         html = html.replace(key, json.dumps(data, ensure_ascii=False))
     html = html.replace("__PLOTLY__", get_plotlyjs())
