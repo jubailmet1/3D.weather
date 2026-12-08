@@ -8,6 +8,21 @@ OPS = {"<=": operator.le, ">=": operator.ge, "<": operator.lt, ">": operator.gt,
 RULES = yaml.safe_load((Path(__file__).parent / "fog_rules.yaml").read_text(encoding="utf-8"))
 
 
+# مدى التدرج: خارج العتبة بهذا المقدار يصبح الدعم صفرا
+RAMP = {"spread": 2, "wind": 2, "low_cloud": 25,
+        "td_minus_surface": 2, "rh": 5}
+
+
+def credit(rule, value):
+    var, op, limit = rule[:3]
+    if OPS[op](value, limit):
+        return 1.0
+    if var not in RAMP:
+        return 0.0
+    edges = limit if op == "between" else [limit]
+    return max(0.0, 1 - min(abs(value - e) for e in edges) / RAMP[var])
+
+
 def evaluate(rule, data):
     var, op, limit, weight, label = rule
     value = data.get(var)
@@ -32,9 +47,11 @@ def score_type(rules, data):
             if group == "required" and not met:
                 blocked = True
                 bad.append("شرط غير متحقق: " + text)
-            elif group == "support" and met:
-                got += weight
-                good.append(text)
+            elif group == "support":
+                part = credit(rule, data[rule[0]])
+                got += weight * part
+                if part > 0:
+                    good.append(text if met else "جزئيا: " + text)
             elif group == "inhibit" and met:
                 penalty += weight
                 bad.append(text)
