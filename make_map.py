@@ -48,18 +48,9 @@ def levels(results):
     out = {}
     for valid in times:
         hour = int((datetime.fromisoformat(valid) - cycle).total_seconds() // 3600)
-        params = {"dir": f"/gfs.{cycle:%Y%m%d}/{cycle:%H}/atmos",
-                  "file": f"gfs.t{cycle:%H}z.pgrb2.0p25.f{hour:03d}",
-                  "subregion": "", "leftlon": 32, "rightlon": 62,
-                  "toplat": 35, "bottomlat": 10,
-                  "var_RH": "on", "var_UGRD": "on", "var_VGRD": "on"}
-        params.update({f"lev_{mb}_mb": "on" for mb in LEVELS})
-        time.sleep(10)
-        r = requests.get(URL, params=params, timeout=120)
-        r.raise_for_status()
-        Path("levels.grib2").write_bytes(r.content)
+        fetch(cycle, hour)
         raw = {}
-        with open("levels.grib2", "rb") as f:
+        with open("gfs.grib2", "rb") as f:
             while (g := ec.codes_grib_new_from_file(f)) is not None:
                 key = (ec.codes_get(g, "shortName"), ec.codes_get(g, "level"))
                 for city, (lat, lon, _) in CITIES.items():
@@ -98,7 +89,8 @@ def fields():
     out = {}
     with open("gfs.grib2", "rb") as f:
         while (g := ec.codes_grib_new_from_file(f)) is not None:
-            if ec.codes_get(g, "stepType") == "instant":
+            other = ec.codes_get(g, "typeOfLevel") == "isobaricInhPa" and ec.codes_get(g, "level") != 925
+            if ec.codes_get(g, "stepType") == "instant" and not other:
                 key = (ec.codes_get(g, "shortName"), ec.codes_get(g, "typeOfLevel"))
                 out[key] = {(round(float(a), 2), round(float(o), 2)): float(v)
                             for a, o, v in zip(ec.codes_get_array(g, "latitudes"),
@@ -108,8 +100,42 @@ def fields():
     return out
 
 
+def clip(poly, t):
+    """يقص مضلعا من نقاط (طول, عرض, درجة) ويبقي الجزء الذي درجته >= t."""
+    out = []
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        if p[2] >= t:
+            out.append(p)
+        if (p[2] >= t) != (q[2] >= t):
+            k = (t - p[2]) / (q[2] - p[2])
+            out.append((p[0] + k * (q[0] - p[0]), p[1] + k * (q[1] - p[1]), t))
+    return out
+
+
+def shapes(field, lats, lons, t):
+    """مناطق كنتورية (مضلعات محدبة) للدرجات من t فأعلى."""
+    polys = []
+    for a0, a1 in zip(lats, lats[1:]):
+        run = None  # دمج الخلايا الممتلئة المتجاورة لتصغير الملف
+        for o0, o1 in zip(lons, lons[1:] + [None]):
+            c = [] if o1 is None else [(o, a, field.get((a, o), 0)) for o, a in
+                 ((o0, a0), (o1, a0), (o1, a1), (o0, a1))]
+            if c and all(v >= t for *_, v in c):
+                run = [run[0] if run else o0, o1]
+                continue
+            if run:
+                polys.append([run[0], a0, run[1], a0, run[1], a1, run[0], a1])
+                run = None
+            if c and any(v >= t for *_, v in c):
+                for tri in ([c[0], c[1], c[2]], [c[0], c[2], c[3]]):
+                    part = clip(tri, t)
+                    if len(part) > 2:
+                        polys.append([round(n, 2) for p in part for n in p[:2]])
+    return polys
+
+
 def grid(results, ground):
-    """درجة الضباب الإشعاعي والانجرافي على شبكة 0.5 درجة (من 25 فأعلى)."""
+    """درجة الضباب الإشعاعي والانجرافي كمناطق كنتورية (50 و65 و80)."""
     sea, high = set(), set()
     for i, lat in enumerate(ground["y"]):
         for j, lon in enumerate(ground["x"]):
@@ -122,12 +148,11 @@ def grid(results, ground):
     out = {}
     for valid in times:
         when = datetime.fromisoformat(valid)
-        time.sleep(10)
         fetch(cycle, int((when - cycle).total_seconds() // 3600))
         data = fields()
-        cells = []
-        for lat in [10 + i * 0.5 for i in range(51)]:
-            for lon in [32 + j * 0.5 for j in range(61)]:
+        rad_field, adv_field = {}, {}
+        for lat in ground["y"]:
+            for lon in ground["x"]:
                 p = {k: v[lat, lon] for k, v in data.items()}
                 values = variables(p, None, when)
                 # رياح البحر: هل توجد نقطة بحرية على بعد 25-100 كم عكس الريح؟
@@ -143,10 +168,10 @@ def grid(results, ground):
                 rad, adv = fog["إشعاعي"]["score"], fog["انجرافي"]["score"]
                 if (lat, lon) in sea:  # الضباب الإشعاعي لا يتكون فوق البحر
                     rad = 0
-                if max(rad, adv) >= 25:
-                    cells.append([lon, lat, rad, adv])
-        out[valid] = cells
-        print(valid, "نقاط ملونة:", len(cells))
+                rad_field[lat, lon], adv_field[lat, lon] = rad, adv
+        out[valid] = {k: [shapes(f, ground["y"], ground["x"], t) for t in (50, 65, 80)]
+                      for k, f in (("rad", rad_field), ("adv", adv_field))}
+        print(valid, "مضلعات:", sum(len(b) for v in out[valid].values() for b in v))
     return out
 
 
@@ -161,7 +186,7 @@ PAGE = """<!doctype html>
 #zoom button{width:40px;height:34px;font-size:20px;border:0;border-radius:6px;background:#dde;color:#111}
 input,select{width:100%;margin:6px 0;font-size:16px}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid #456;padding:5px}
-.bar{display:flex;justify-content:center;gap:12px;margin:6px}.bar button{padding:8px;border-radius:6px;border:0}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px}.bar button{padding:8px;border-radius:6px;border:0}
 .bar input{width:auto}</style>
 </head><body>
 <h3>خريطة الضباب 3D (تجريبية)</h3>
@@ -173,7 +198,8 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button id="side" onclick="side()">عرض جانبي</button></div>
 <div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
-<label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
+<label><input type="checkbox" class="band" value="300,200" checked> عالية</label>
+<label><input type="checkbox" id="air" checked> طبقات الجو</label></div>
 <div id="fognote" style="text-align:center;font-size:13px"></div>
 <div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div>
 <div style="font-size:13px;text-align:center"><span style="color:#18c6ff">■</span> رطب/غيوم محتملة · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية<br>دائرة المدينة على الأرض: درجة الضباب</div>
@@ -186,6 +212,9 @@ $("slider").max=times.length-1;
 names.forEach(n=>$("city").add(new Option(n,n)));
 function height(n){const near=(a,v)=>a.reduce((b,x,i)=>Math.abs(x-v)<Math.abs(a[b]-v)?i:b,0);
   return T.z[near(T.y,C[n][0])][near(T.x,C[n][1])];}
+const NAMES={spread:["فرق الندى","°"],wind:["الرياح"," م/ث"],low_cloud:["الغيوم المنخفضة","%"],inversion:["فرق حرارة 925","°"],
+  td_minus_surface:["الندى ناقص حرارة السطح","°"],rh:["الرطوبة","%"],is_night:["ليل",""],onshore:["رياح من البحر",""],upslope_wind:["الصعود"," م/ث"]};
+const ar=s=>s.replace(/\\((\\w+)=([^)]*)\\)/,(m,k,v)=>NAMES[k]?"("+NAMES[k][0]+": "+(k==="is_night"||k==="onshore"?(+v?"نعم":"لا"):v+NAMES[k][1])+")":m);
 const best=r=>Math.max(...Object.values(r.fog).map(f=>f.score));
 function draw(){
   const t=times[$("slider").value], rows=R.filter(r=>r.valid_utc===t);
@@ -193,7 +222,7 @@ function draw(){
   const ground={type:"surface",x:T.x,y:T.y,z:T.z.map(r=>r.map(()=>0)),surfacecolor:T.color,cmin:-1500,cmax:9000,showscale:false,hoverinfo:"x+y",
     colorscale:[[0,"#1d5f99"],[0.13,"#1d5f99"],[0.14,"#4f8f4a"],[0.3,"#c9b26b"],[0.6,"#8c5a32"],[1,"#f2f2f2"]]};
   const points={type:"scatter3d",mode:"markers+text",x:rows.map(r=>C[r.city][1]),y:rows.map(r=>C[r.city][0]),
-    z:rows.map(()=>0.05),text:rows.map(r=>r.city+" "+best(r)),textposition:rows.map(r=>({"الجبيل":"top center","الدمام":"top center","الأحساء":"middle left","الدوحة":"middle right"})[r.city]||"top center"),textfont:{color:"#fff",size:11},
+    z:rows.map(()=>0.26),text:rows.map(r=>r.city+" "+best(r)),textposition:rows.map(r=>({"الجبيل":"top center","الدمام":"top center","الأحساء":"middle left","الدوحة":"middle right"})[r.city]||"top center"),textfont:{color:"#fff",size:11},
     marker:{size:8,color:rows.map(best),cmin:0,cmax:100,colorscale:[[0,"#aaa"],[0.5,"#ffb000"],[1,"#e0218a"]]}};
   const Z=mb=>[925,850,700,500,300,200].indexOf(mb)+2;
   const COL={925:"#7dff7d",850:"#c8ff5a",700:"#ffe14d",500:"#ffad33",300:"#ff7ad9",200:"#c59bff"};
@@ -204,7 +233,7 @@ function draw(){
   [["all",!flat&&!view],["east",!flat&&view],["side",flat]].forEach(([id,a])=>$(id).style.background=a?"#ffb000":"#dde");
   const on=[...document.querySelectorAll(".band:checked")].flatMap(b=>b.value.split(",").map(Number));
   const inView=n=>C[n][1]>=x0&&C[n][1]<=x1&&C[n][0]>=y0&&C[n][0]<=y1;
-  const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:B.x.map(v=>v===null?null:0.03),line:{color:"#111",width:3}};
+  const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:B.x.map(v=>v===null?null:0.24),line:{color:"#111",width:3}};
   const frames=L[t][names[0]].filter(l=>on.includes(l.mb)).map(l=>({type:"scatter3d",mode:"lines",hoverinfo:"skip",
     x:[x0,x1,x1,x0,x0],y:[y0,y0,y1,y1,y0],z:Array(5).fill(Z(l.mb)),line:{color:COL[l.mb],width:2},}));
   const rx=view?48:44.5, ry=view?26:25.5, shown=Object.keys(COL).map(Number).filter(m=>on.includes(m));
@@ -212,13 +241,16 @@ function draw(){
     z:[0,...shown.sort((a,b)=>b-a).map(Z)],line:{color:"#fff",width:3},marker:{size:[0,...shown.map(()=>4)],color:["#fff",...shown.map(m=>COL[m])]},
     text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
     textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
-  const cells=G[t].filter(c=>c[0]>=x0&&c[0]<=x1&&c[1]>=y0&&c[1]<=y1);
-  const layer=(i,rgb)=>{const d=cells.filter(c=>i===2?c[2]>=c[3]:c[3]>c[2]);
-    return {type:"scatter3d",mode:"markers",x:d.map(c=>c[0]),y:d.map(c=>c[1]),z:d.map(()=>0.04),
-      text:d.map(c=>(i===2?"إشعاعي ":"انجرافي ")+c[i]),hoverinfo:"text",
-      marker:{symbol:"square",size:view?11:4,color:d.map(c=>"rgba("+rgb+","+(0.25+0.75*c[i]/100).toFixed(2)+")")}};};
-  $("fognote").innerHTML='تلوين الأرض: <span style="color:#ff2fa0">■</span> إشعاعي · <span style="color:#a45cff">■</span> انجرافي (الأغمق أقوى)'+
-    (cells.length?"":"<br>لا توجد نقاط بدرجة 25 فأعلى هنا في هذا الوقت");
+  const BANDS=["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"];
+  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"]};
+  const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];G[t][k][b].forEach(p=>{const s=x.length;
+      for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
+      for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
+    return {type:"mesh3d",x,y,z:x.map(()=>0.1+b*0.04+(k==="adv"?0.02:0)),i,j,k:q,color:SHADE[k][b],opacity:1,flatshading:true,
+      lighting:{ambient:1,diffuse:0,specular:0},name:(k==="rad"?"إشعاعي ":"انجرافي ")+BANDS[b],hoverinfo:"name"};};
+  const fogs=["rad","adv"].flatMap(k=>[0,1,2].filter(b=>G[t][k][b].length).map(b=>mesh(k,b)));
+  const key=k=>BANDS.map((n,b)=>'<span style="color:'+SHADE[k][b]+'">■</span> '+n).join(" · ");
+  $("fognote").innerHTML="إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv")+(fogs.length?"":"<br>لا توجد مناطق بدرجة 50 فأعلى في هذا الوقت");
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
@@ -237,8 +269,8 @@ function draw(){
       {responsive:true,displayModeBar:false});}
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
-    f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
-  Plotly.react("map",[ground,layer(2,"255,47,160"),layer(3,"140,50,230"),border,points,...frames,ruler,poles,aloft],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+    f.support.map(s=>"<div>✅ <bdi>"+ar(s)+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+ar(s)+"</bdi></div>").join("")).join("");
+  Plotly.react("map",[ground,...fogs,border,points,...($("air").checked?[...frames,ruler,poles,aloft]:[])],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
     scene:{xaxis:{title:{text:"الطول"},range:[x0,x1]},yaxis:{title:{text:"العرض"},range:[y0,y1]},zaxis:{title:{text:""},range:[0,7.4],showticklabels:false},
     aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
@@ -249,12 +281,14 @@ let flat=false;
 function show(f){flat=f;$("map").style.display=f?"none":"block";$("section").style.display=f?"block":"none";
   $("zoom").style.display=f?"none":"flex";draw();if(!f)Plotly.Plots.resize("map");}
 function side(){show(true);}
+$("air").onchange=()=>draw();
 document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
   const d=Math.hypot(e.x-c.x,e.y-c.y,e.z-c.z), f=Math.min(Math.max(d*k,0.3),4)/d;
   Plotly.relayout("map",{"scene.camera":{...cam,eye:{x:c.x+(e.x-c.x)*f,y:c.y+(e.y-c.y)*f,z:c.z+(e.z-c.z)*f}}});}
 $("slider").oninput=$("city").onchange=draw;
+$("slider").value=Math.max(0,times.findIndex(v=>new Date(v)>=Date.now()-5400000));
 draw();
 </script></body></html>"""
 
