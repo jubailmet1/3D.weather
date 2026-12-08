@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import requests
 import eccodes as ec
+from plotly.offline import get_plotlyjs
 from download import CITIES, URL, latest_cycle
 
 
@@ -38,11 +39,13 @@ PAGE = """<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خريطة الضباب 3D</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script>__PLOTLY__</script>
 <style>body{margin:0;padding:10px;font-family:sans-serif;background:#0f1720;color:#eee}
 #map{height:60vh;direction:ltr}input,select{width:100%;margin:6px 0;font-size:16px}</style>
 </head><body>
 <h3>خريطة الضباب 3D (تجريبية)</h3>
+<div id="err" style="color:#ff8080"></div>
+<script>window.onerror=m=>{document.getElementById("err").textContent="خطأ: "+m}</script>
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
 <div id="map"></div><select id="city"></select><div id="info"></div>
 <p><small>المصدر: NOAA GFS. الدرجة ليست احتمالا، ولا تستخدم لقرارات السلامة.</small></p>
@@ -63,12 +66,12 @@ function draw(){
     z:rows.map(r=>height(r.city)+500),text:rows.map(r=>r.city+" "+best(r)),textposition:"top center",textfont:{color:"#fff"},
     marker:{size:8,color:rows.map(best),cmin:0,cmax:100,colorscale:[[0,"#aaa"],[0.5,"#ffb000"],[1,"#e0218a"]]}};
   const ft=[0,2500,5000,10000], labels=["السطح","≈925mb / 2500ft","≈850mb / 5000ft","≈700mb / 10000ft"];
-  Plotly.react("map",[ground,points],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
-    scene:{xaxis:{title:"الطول"},yaxis:{title:"العرض"},zaxis:{title:"الارتفاع",range:[0,13000],tickvals:ft,ticktext:labels},
-    aspectmode:"manual",aspectratio:{x:1.2,y:1,z:0.35},camera:{eye:{x:0,y:-1.4,z:1.1}}}},{responsive:true,displayModeBar:false});
   const r=rows.find(r=>r.city===$("city").value);
   $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>"+k+": "+f.score+"/100</h4>"+
     f.support.map(s=>"<div>✅ <bdi>"+s+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+s+"</bdi></div>").join("")).join("");
+  Plotly.react("map",[ground,points],{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+    scene:{xaxis:{title:{text:"الطول"}},yaxis:{title:{text:"العرض"}},zaxis:{title:{text:"الارتفاع"},range:[0,13000],tickvals:ft,ticktext:labels},
+    aspectmode:"manual",aspectratio:{x:1.2,y:1,z:0.35},camera:{eye:{x:0,y:-1.4,z:1.1}}}},{responsive:true,displayModeBar:false});
 }
 $("slider").oninput=$("city").onchange=draw;
 draw();
@@ -81,6 +84,7 @@ def main():
     for key, data in (("__TERRAIN__", terrain()), ("__RESULTS__", results),
                       ("__CITIES__", CITIES)):
         html = html.replace(key, json.dumps(data, ensure_ascii=False))
+    html = html.replace("__PLOTLY__", get_plotlyjs())
     Path("site").mkdir(exist_ok=True)
     Path("site/index.html").write_text(html, encoding="utf-8")
     print("تم إنشاء site/index.html")
