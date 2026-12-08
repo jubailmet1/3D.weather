@@ -13,7 +13,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python download.py
+      - run: python make_map.py
       - uses: actions/upload-artifact@v6
         with:
-          name: fog-results
-          path: results.json
+          name: fog-map
+          path: |
+            results.json
+            site/index.html
