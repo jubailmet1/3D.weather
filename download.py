@@ -1,5 +1,6 @@
 """ينزل GFS بصيغة GRIB2 ويحسب درجة الضباب لمدن مختارة خلال 48 ساعة."""
 import json, math, time
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 import requests
 import eccodes as ec
@@ -13,6 +14,11 @@ CITIES = {"الدمام": (26.43, 50.10, (0, 135)), "الجبيل": (27.01, 49.6
 
 
 def fetch(cycle, hour):
+    cache = Path(f"cache/{cycle:%Y%m%d%H}_{hour:03d}.grib2")
+    if cache.exists():
+        Path("gfs.grib2").write_bytes(cache.read_bytes())
+        return
+    time.sleep(10)  # لتجنب حظر الخادم
     params = {"dir": f"/gfs.{cycle:%Y%m%d}/{cycle:%H}/atmos",
               "file": f"gfs.t{cycle:%H}z.pgrb2.0p25.f{hour:03d}",
               "subregion": "", "leftlon": 32, "rightlon": 62,
@@ -20,7 +26,8 @@ def fetch(cycle, hour):
     for v in ("TMP", "DPT", "RH", "UGRD", "VGRD", "LCDC"):
         params["var_" + v] = "on"
     for lev in ("2_m_above_ground", "10_m_above_ground", "surface",
-                "925_mb", "low_cloud_layer"):
+                "925_mb", "low_cloud_layer",
+                "850_mb", "700_mb", "500_mb", "300_mb", "200_mb"):
         params["lev_" + lev] = "on"
     r = requests.get(URL, params=params, timeout=120)
     r.raise_for_status()
@@ -28,6 +35,8 @@ def fetch(cycle, hour):
         raise ValueError("الملف المستلم ليس GRIB")
     with open("gfs.grib2", "wb") as f:
         f.write(r.content)
+    cache.parent.mkdir(exist_ok=True)
+    cache.write_bytes(r.content)
 
 
 def read_points():
@@ -36,7 +45,8 @@ def read_points():
         while (g := ec.codes_grib_new_from_file(f)) is not None:
             name = ec.codes_get(g, "shortName")
             level = ec.codes_get(g, "typeOfLevel")
-            if ec.codes_get(g, "stepType") == "instant":
+            other = ec.codes_get(g, "typeOfLevel") == "isobaricInhPa" and ec.codes_get(g, "level") != 925
+            if ec.codes_get(g, "stepType") == "instant" and not other:
                 for city, (lat, lon, _) in CITIES.items():
                     near = ec.codes_grib_find_nearest(g, lat, lon)[0]
                     out[city][(name, level)] = near.value
@@ -83,7 +93,6 @@ def main():
     cycle = latest_cycle()
     results = []
     for hour in range(0, 49, 3):
-        time.sleep(10)  # لتجنب حظر الخادم
         fetch(cycle, hour)
         valid = cycle + timedelta(hours=hour)
         for city, p in read_points().items():
