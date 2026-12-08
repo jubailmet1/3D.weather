@@ -141,6 +141,8 @@ def grid(results, ground):
                     values["inversion"] = None
                 fog = score_fog(values)
                 rad, adv = fog["إشعاعي"]["score"], fog["انجرافي"]["score"]
+                if (lat, lon) in sea:  # الضباب الإشعاعي لا يتكون فوق البحر
+                    rad = 0
                 if max(rad, adv) >= 25:
                     cells.append([lon, lat, rad, adv])
         out[valid] = cells
