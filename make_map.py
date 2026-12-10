@@ -1,7 +1,7 @@
 """يبني site/index.html: تضاريس GFS ثلاثية الأبعاد مع درجات الضباب."""
 import json
 from pathlib import Path
-import math, time
+import math, re, time
 from datetime import datetime
 import requests
 import eccodes as ec
@@ -135,31 +135,66 @@ def shapes(field, lats, lons, t):
     return polys
 
 
-def dust_pm(attempts=3):
-    """PM10 وPM2.5 من CAMS لشبكة 1 درجة (دفعات من 40 موقعا)."""
+def dust_pm(budget=420):
+    """PM10 وPM2.5 من CAMS لشبكة 1 درجة، بدفعات 40 موقعا وبمعدل يحترم حد Open-Meteo.
+    إن تجاوز الجلب مهلته الكلية (بالثواني) أو فشل أحد الطلبات ثلاثا يُلغى الغبار ويكمل المشروع."""
+    start = time.monotonic()
     pts = [(float(a), float(o)) for a in range(10, 36) for o in range(32, 63)]
     out = {}
     for i in range(0, len(pts), 40):
         chunk = pts[i:i + 40]
-        for _ in range(attempts):
+        for attempt in range(3):
+            if time.monotonic() - start > budget:
+                raise RuntimeError("انتهت مهلة جلب الغبار")
             try:
                 r = requests.get(AQ, params={
                     "latitude": ",".join(str(a) for a, _ in chunk),
                     "longitude": ",".join(str(o) for _, o in chunk),
                     "hourly": "pm10,pm2_5", "domains": "cams_global",
-                    "timezone": "UTC", "past_days": 1, "forecast_days": 5}, timeout=90)
+                    "timezone": "UTC", "past_days": 1, "forecast_days": 5}, timeout=40)
                 r.raise_for_status()
                 break
-            except requests.RequestException:
-                time.sleep(20)
+            except requests.RequestException as e:
+                print("إعادة محاولة:", e.__class__.__name__)
+                time.sleep(30)
         else:
             raise RuntimeError("تعذر جلب CAMS")
         data = r.json()
         for (a, o), loc in zip(chunk, data if isinstance(data, list) else [data]):
             h = loc["hourly"]
             out[a, o] = dict(zip(h["time"], zip(h["pm10"], h["pm2_5"])))
-        time.sleep(1)
+        time.sleep(6)  # نحو 400 موقع في الدقيقة، دون حد 600
     return out
+
+
+def storm_fields():
+    """يقرأ من gfs.grib2 المطر المتراكم (tp) وCAPE وCIN والماء القابل للهطول (pwat)."""
+    out = {}
+    with open("gfs.grib2", "rb") as f:
+        while (g := ec.codes_grib_new_from_file(f)) is not None:
+            name = ec.codes_get(g, "shortName")
+            if name in ("tp", "cape", "cin", "pwat"):
+                out[name, str(ec.codes_get(g, "stepRange")) if name == "tp" else ""] = {
+                    (round(float(a), 2), round(float(o), 2)): float(v)
+                    for a, o, v in zip(ec.codes_get_array(g, "latitudes"),
+                                       ec.codes_get_array(g, "longitudes"),
+                                       ec.codes_get_array(g, "values"))}
+            ec.codes_release(g)
+    return out
+
+
+def rain_3h(sf):
+    """مطر آخر 3 ساعات بالمليمتر: نبحث عن مدى خطوة طوله 3 ساعات تماما، وإلا لا نخمّن."""
+    for (name, sr), field in sf.items():
+        m = re.fullmatch(r"(\d+)-(\d+)", sr)
+        if name == "tp" and m and int(m.group(2)) - int(m.group(1)) == 3:
+            return field
+    return None
+
+
+def thunder_index(cape, cin, pwat):
+    """مؤشر رعد 0-100: طاقة الحمل (CAPE) مخفضة بالكبح (CIN) ومقيدة بالرطوبة المتاحة."""
+    return 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
 
 
 def grid(results, ground, dpm=None):
@@ -197,6 +232,15 @@ def grid(results, ground, dpm=None):
                 if (lat, lon) in sea:  # الضباب الإشعاعي لا يتكون فوق البحر
                     rad = 0
                 rad_field[lat, lon], adv_field[lat, lon] = rad, adv
+        sf = storm_fields()
+        rain, cape, cin, pwat = rain_3h(sf), sf.get(("cape", "")), sf.get(("cin", "")), sf.get(("pwat", ""))
+        rain_field, thunder_field = {}, {}
+        for lat in ground["y"]:
+            for lon in ground["x"]:
+                if rain:
+                    rain_field[lat, lon] = rain.get((lat, lon), 0)
+                if cape and cin and pwat:
+                    thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon])
         dust_field = {}
         for lat in range(10, 36):
             for lon in range(32, 63):
@@ -212,6 +256,10 @@ def grid(results, ground, dpm=None):
                 dust_field[float(lat), float(lon)] = max(0, 100 * (1 - vis / 10)) * min(1, max(0, pm[0] - pm[1]) / 20)
         out[valid] = {k: [shapes(f, ground["y"], ground["x"], t) for t in (50, 65, 80)]
                       for k, f in (("rad", rad_field), ("adv", adv_field))}
+        if rain_field:
+            out[valid]["rain"] = [shapes(rain_field, ground["y"], ground["x"], t) for t in (2, 10, 25)]
+        if thunder_field:
+            out[valid]["thunder"] = [shapes(thunder_field, ground["y"], ground["x"], t) for t in (20, 40, 60)]
         if dust_field:
             la, lo = [float(a) for a in range(10, 36)], [float(o) for o in range(32, 63)]
             out[valid]["dust"] = [shapes(dust_field, la, lo, t) for t in (50, 65, 80)]
@@ -244,7 +292,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
 <label><input type="checkbox" class="band" value="300,200" checked> عالية</label>
 <label><input type="checkbox" id="air" checked> طبقات الجو</label></div>
-<select id="kind"><option value="fog">الظاهرة: ضباب</option><option value="dust">الظاهرة: غبار</option></select>
+<select id="kind"><option value="fog">الظاهرة: ضباب</option><option value="dust">الظاهرة: غبار</option><option value="rain">الظاهرة: أمطار غزيرة</option><option value="thunder">الظاهرة: عواصف رعدية</option></select>
 <div id="fognote" style="text-align:center;font-size:13px"></div>
 <div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div>
 <div style="font-size:13px;text-align:center"><span style="color:#18c6ff">■</span> رطب/غيوم محتملة · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية<br>دائرة المدينة على الأرض: درجة الضباب</div>
@@ -287,17 +335,20 @@ function draw(){
     text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
     textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
   const BANDS=["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"];
-  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"],dust:["#ffd9a0","#ff9f2e","#b35a00"]};
+  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"],dust:["#ffd9a0","#ff9f2e","#b35a00"],rain:["#a8d8ff","#2f8cff","#0a3fb0"],thunder:["#ffb0b0","#ff4a4a","#a80000"]};
   const KIND=$("kind").value, DB=["رؤية ≤5 كم","رؤية ≤3.5 كم","رؤية ≤2 كم"];
+  const RB=["مطر ≥2 مم/3س","≥10 مم/3س (غزير)","≥25 مم/3س (غزير جدا)"], TB=["رعد محتمل (ضعيف)","رعد محتمل (متوسط)","رعد محتمل (قوي)"];
+  const LAB={rad:BANDS.map(n=>"إشعاعي "+n),adv:BANDS.map(n=>"انجرافي "+n),dust:DB.map(n=>"غبار "+n),rain:RB,thunder:TB};
+  const TITLE={dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية من CAPE (الأغمق أقوى): "};
   const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];((G[t][k]||[])[b]||[]).forEach(p=>{const s=x.length;
       for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
       for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
     return {type:"mesh3d",x,y,z:x.map(()=>0.1+b*0.04+(k==="adv"?0.02:0)),i,j,k:q,color:SHADE[k][b],opacity:1,flatshading:true,
-      lighting:{ambient:1,diffuse:0,specular:0},name:(k==="rad"?"إشعاعي ":k==="adv"?"انجرافي ":"غبار ")+(k==="dust"?DB[b]:BANDS[b]),hoverinfo:"name"};};
-  const KS=KIND==="dust"?["dust"]:["rad","adv"];
+      lighting:{ambient:1,diffuse:0,specular:0},name:LAB[k][b],hoverinfo:"name"};};
+  const KS=KIND==="fog"?["rad","adv"]:[KIND];
   const fogs=KS.flatMap(k=>[0,1,2].filter(b=>G[t][k]&&G[t][k][b]&&G[t][k][b].length).map(b=>mesh(k,b)));
   const key=k=>BANDS.map((n,b)=>'<span style="color:'+SHADE[k][b]+'">■</span> '+n).join(" · ");
-  $("fognote").innerHTML=(KIND==="dust"?"غبار (الأغمق أقل رؤية): "+DB.map((n,b)=>'<span style="color:'+SHADE.dust[b]+'">■</span> '+n).join(" · ")+(G[t].dust?"":"<br>لا بيانات غبار الآن"):"إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv"))+(fogs.length?"":"<br>لا توجد مناطق بهذه الدرجة في هذا الوقت");
+  $("fognote").innerHTML=(KIND!=="fog"?TITLE[KIND]+LAB[KIND].map((n,b)=>'<span style="color:'+SHADE[KIND][b]+'">■</span> '+n).join(" · ")+(G[t][KIND]?"":"<br>لا بيانات لهذه الظاهرة في هذا الوقت"):"إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv"))+(fogs.length?"":"<br>لا توجد مناطق بهذه الدرجة في هذا الوقت");
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
