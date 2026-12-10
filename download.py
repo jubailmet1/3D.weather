@@ -23,11 +23,12 @@ def fetch(cycle, hour):
               "file": f"gfs.t{cycle:%H}z.pgrb2.0p25.f{hour:03d}",
               "subregion": "", "leftlon": 32, "rightlon": 62,
               "toplat": 35, "bottomlat": 10}
-    for v in ("TMP", "DPT", "RH", "UGRD", "VGRD", "LCDC"):
+    for v in ("TMP", "DPT", "RH", "UGRD", "VGRD", "LCDC", "APCP", "CAPE", "CIN", "PWAT"):
         params["var_" + v] = "on"
     for lev in ("2_m_above_ground", "10_m_above_ground", "surface",
                 "925_mb", "low_cloud_layer",
-                "850_mb", "700_mb", "500_mb", "300_mb", "200_mb"):
+                "850_mb", "700_mb", "500_mb", "300_mb", "200_mb",
+                "entire_atmosphere_(considered_as_a_single_layer)"):
         params["lev_" + lev] = "on"
     r = requests.get(URL, params=params, timeout=120)
     r.raise_for_status()
