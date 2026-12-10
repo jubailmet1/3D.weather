@@ -21,7 +21,10 @@ def save_forecasts(log, results):
         lead = (datetime.fromisoformat(r["valid_utc"]) - cycle).total_seconds() / 3600
         if 12 <= lead <= 24:
             score = max(f["score"] for f in r["fog"].values())
-            log["forecasts"].setdefault(f"{r['city']}|{r['valid_utc']}", score)
+            key = f"{r['city']}|{r['valid_utc']}"
+            if key not in log["forecasts"]:
+                log["forecasts"][key] = score
+                log.setdefault("fvals", {})[key] = r["values"]
 
 
 def save_metars(log):
@@ -54,7 +57,68 @@ def compare(log, now):
     return sorted(rows, reverse=True)
 
 
-def report(rows):
+WIND = re.compile(r"(VRB|\d{3})\d{2}(G\d{2})?KT")
+DUST = re.compile(r"(DU|SA|DS|SS)")
+
+
+def parse_obs(raw):
+    """رؤية (متر) وفئة الظاهرة من نص METAR."""
+    tokens = re.split(r" (?:TEMPO|BECMG|NOSIG|RMK)", raw)[0].split()
+    vis = 10000 if "CAVOK" in tokens else None
+    for i, t in enumerate(tokens):
+        if WIND.fullmatch(t):
+            for u in tokens[i + 1:i + 3]:
+                if u.isdigit() and len(u) == 4:
+                    vis = int(u)
+                    break
+            break
+    wx = [t for t in tokens if re.fullmatch(r"[-+]?(VC|MI|BC|DR|BL|FZ)?(FG|BR|DU|SA|HZ|FU|DS|SS)", t)]
+    if any("FG" in t and not t.startswith(("VC", "MI", "BC")) for t in wx):
+        cat = "ضباب"
+    elif any(DUST.search(t) for t in wx):
+        cat = "غبار"
+    elif any("BR" in t for t in wx):
+        cat = "شابورة"
+    elif any(("HZ" in t or "FU" in t) for t in wx):
+        cat = "سديم"
+    else:
+        cat = "صحو"
+    return vis, cat
+
+
+PRED = {"FG": "ضباب", "BR": "شابورة", "BLDU": "غبار", "DU": "غبار", "HZ": "سديم", "FU": "سديم", "SKC": "صحو"}
+
+
+def compare_phen(log, now):
+    rows = []
+    for key, f in log.get("phen", {}).items():
+        city, valid = key.split("|")
+        t = datetime.fromisoformat(valid)
+        if t + timedelta(minutes=90) > now:
+            continue
+        near = sorted((abs(int(k.split("|")[1]) - t.timestamp()), o) for k, o in log["obs"].items()
+                      if k.split("|")[0] == STATIONS[city] and abs(int(k.split("|")[1]) - t.timestamp()) <= 5400)
+        if near:
+            vis, cat = parse_obs(near[0][1]["raw"])
+            rows.append((t, city, f["vis"], vis, PRED.get(f["code"], "سديم"), cat))
+    return sorted(rows, reverse=True)
+
+
+def phen_report(rows):
+    cats = ["صحو", "سديم", "شابورة", "غبار", "ضباب"]
+    tr = lambda cells, tag="td": "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in cells) + "</tr>"
+    conf = tr(["المتوقع ↓ المرصود →", *cats], "th")
+    for p in cats:
+        conf += tr([p, *(sum(1 for r in rows if r[4] == p and r[5] == o) for o in cats)])
+    errs = [abs(min(r[2], 10) - min(r[3] / 1000, 10)) for r in rows if r[3] is not None]
+    mae = f"{sum(errs) / len(errs):.1f}" if errs else "-"
+    recent = tr(["الوقت", "المدينة", "رؤية متوقعة", "رؤية مرصودة", "متوقع", "مرصود"], "th")
+    for t, city, pv, ov, pc, oc in rows[:60]:
+        recent += tr([f"{t.astimezone(KSA):%d/%m %H:%M}", city, pv, "-" if ov is None else round(ov / 1000, 1), pc, oc])
+    return f"<h3>الرؤية والظاهرة: التوقع مقابل METAR</h3><p>عدد المقارنات: {len(rows)}. متوسط خطأ الرؤية (بحد أقصى 10 كم): {mae} كم.</p><table>{conf}</table><table>{recent}</table>"
+
+
+def report(rows, phen=""):
     kinds = ["إصابة", "إنذار كاذب", "ضباب فاتنا", "نفي صحيح"]
     row = lambda cells, tag="td": "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in cells) + "</tr>"
     total = row(["المدينة", *kinds], "th")
@@ -73,7 +137,7 @@ td,th{{border:1px solid #456;padding:4px}}</style></head><body>
 <a href="index.html">العودة للخريطة</a><h3>التوقع مقابل رصد METAR</h3>
 <p>التوقع: مهلة 12-24 ساعة، ودرجة {THRESHOLD} فأعلى تعني ضبابا. الرصد: FG خلال 90 دقيقة.
 عدد المقارنات: {len(rows)}. العدد القليل لا يكفي للحكم.</p>
-<table>{total}</table><table>{recent}</table></body></html>"""
+<table>{total}</table><table>{recent}</table>{phen}</body></html>"""
 
 
 def main():
@@ -87,7 +151,7 @@ def main():
     LOG.parent.mkdir(exist_ok=True)
     LOG.write_text(json.dumps(log, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     rows = compare(log, datetime.now(timezone.utc))
-    Path("site/verify.html").write_text(report(rows), encoding="utf-8")
+    Path("site/verify.html").write_text(report(rows, phen_report(compare_phen(log, datetime.now(timezone.utc)))), encoding="utf-8")
     page = Path("site/index.html")
     link = '<p><a style="color:#8cf" href="verify.html">سجل التحقق من التوقعات</a></p>'
     page.write_text(page.read_text(encoding="utf-8").replace("</h3>", "</h3>" + link, 1), encoding="utf-8")
