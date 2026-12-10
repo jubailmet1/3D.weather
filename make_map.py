@@ -8,6 +8,7 @@ import eccodes as ec
 from plotly.offline import get_plotlyjs
 from download import CITIES, URL, latest_cycle, fetch, variables
 from fog_score import score_fog
+from visibility import visibility_km, AQ
 
 
 def terrain():
@@ -134,7 +135,34 @@ def shapes(field, lats, lons, t):
     return polys
 
 
-def grid(results, ground):
+def dust_pm(attempts=3):
+    """PM10 وPM2.5 من CAMS لشبكة 1 درجة (دفعات من 40 موقعا)."""
+    pts = [(float(a), float(o)) for a in range(10, 36) for o in range(32, 63)]
+    out = {}
+    for i in range(0, len(pts), 40):
+        chunk = pts[i:i + 40]
+        for _ in range(attempts):
+            try:
+                r = requests.get(AQ, params={
+                    "latitude": ",".join(str(a) for a, _ in chunk),
+                    "longitude": ",".join(str(o) for _, o in chunk),
+                    "hourly": "pm10,pm2_5", "domains": "cams_global",
+                    "timezone": "UTC", "past_days": 1, "forecast_days": 5}, timeout=90)
+                r.raise_for_status()
+                break
+            except requests.RequestException:
+                time.sleep(20)
+        else:
+            raise RuntimeError("تعذر جلب CAMS")
+        data = r.json()
+        for (a, o), loc in zip(chunk, data if isinstance(data, list) else [data]):
+            h = loc["hourly"]
+            out[a, o] = dict(zip(h["time"], zip(h["pm10"], h["pm2_5"])))
+        time.sleep(1)
+    return out
+
+
+def grid(results, ground, dpm=None):
     """درجة الضباب الإشعاعي والانجرافي كمناطق كنتورية (50 و65 و80)."""
     sea, high = set(), set()
     for i, lat in enumerate(ground["y"]):
@@ -169,8 +197,24 @@ def grid(results, ground):
                 if (lat, lon) in sea:  # الضباب الإشعاعي لا يتكون فوق البحر
                     rad = 0
                 rad_field[lat, lon], adv_field[lat, lon] = rad, adv
+        dust_field = {}
+        for lat in range(10, 36):
+            for lon in range(32, 63):
+                pm = (dpm or {}).get((float(lat), float(lon)), {}).get(when.strftime("%Y-%m-%dT%H:00"))
+                if not pm or None in pm:
+                    continue
+                p = {k: v[float(lat), float(lon)] for k, v in data.items()}
+                vals = variables(p, None, when)
+                vis = visibility_km(vals["temp"], vals["rh"], vals["wind"] * 1.94384, vals["dir"],
+                                    (when.hour + 3) % 24, pm[1], pm[0], 10, 5, 60, 2,
+                                    2000 if (float(lat), float(lon)) in sea else 40000, 1.0)
+                # مؤشر الغبار: انخفاض الرؤية مضروبا في حصة الجسيمات الخشنة
+                dust_field[float(lat), float(lon)] = max(0, 100 * (1 - vis / 10)) * min(1, max(0, pm[0] - pm[1]) / 20)
         out[valid] = {k: [shapes(f, ground["y"], ground["x"], t) for t in (50, 65, 80)]
                       for k, f in (("rad", rad_field), ("adv", adv_field))}
+        if dust_field:
+            la, lo = [float(a) for a in range(10, 36)], [float(o) for o in range(32, 63)]
+            out[valid]["dust"] = [shapes(dust_field, la, lo, t) for t in (50, 65, 80)]
         print(valid, "مضلعات:", sum(len(b) for v in out[valid].values() for b in v))
     return out
 
@@ -200,6 +244,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
 <label><input type="checkbox" class="band" value="300,200" checked> عالية</label>
 <label><input type="checkbox" id="air" checked> طبقات الجو</label></div>
+<select id="kind"><option value="fog">الظاهرة: ضباب</option><option value="dust">الظاهرة: غبار</option></select>
 <div id="fognote" style="text-align:center;font-size:13px"></div>
 <div id="zoom"><button onclick="zoom(0.8)">+</button><button onclick="zoom(1.25)">−</button><button onclick="zoom(0)">⟲</button></div>
 <div style="font-size:13px;text-align:center"><span style="color:#18c6ff">■</span> رطب/غيوم محتملة · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية<br>دائرة المدينة على الأرض: درجة الضباب</div>
@@ -242,15 +287,17 @@ function draw(){
     text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
     textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
   const BANDS=["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"];
-  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"]};
-  const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];G[t][k][b].forEach(p=>{const s=x.length;
+  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"],dust:["#ffd9a0","#ff9f2e","#b35a00"]};
+  const KIND=$("kind").value, DB=["رؤية ≤5 كم","رؤية ≤3.5 كم","رؤية ≤2 كم"];
+  const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];((G[t][k]||[])[b]||[]).forEach(p=>{const s=x.length;
       for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
       for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
     return {type:"mesh3d",x,y,z:x.map(()=>0.1+b*0.04+(k==="adv"?0.02:0)),i,j,k:q,color:SHADE[k][b],opacity:1,flatshading:true,
-      lighting:{ambient:1,diffuse:0,specular:0},name:(k==="rad"?"إشعاعي ":"انجرافي ")+BANDS[b],hoverinfo:"name"};};
-  const fogs=["rad","adv"].flatMap(k=>[0,1,2].filter(b=>G[t][k][b].length).map(b=>mesh(k,b)));
+      lighting:{ambient:1,diffuse:0,specular:0},name:(k==="rad"?"إشعاعي ":k==="adv"?"انجرافي ":"غبار ")+(k==="dust"?DB[b]:BANDS[b]),hoverinfo:"name"};};
+  const KS=KIND==="dust"?["dust"]:["rad","adv"];
+  const fogs=KS.flatMap(k=>[0,1,2].filter(b=>G[t][k]&&G[t][k][b]&&G[t][k][b].length).map(b=>mesh(k,b)));
   const key=k=>BANDS.map((n,b)=>'<span style="color:'+SHADE[k][b]+'">■</span> '+n).join(" · ");
-  $("fognote").innerHTML="إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv")+(fogs.length?"":"<br>لا توجد مناطق بدرجة 50 فأعلى في هذا الوقت");
+  $("fognote").innerHTML=(KIND==="dust"?"غبار (الأغمق أقل رؤية): "+DB.map((n,b)=>'<span style="color:'+SHADE.dust[b]+'">■</span> '+n).join(" · ")+(G[t].dust?"":"<br>لا بيانات غبار الآن"):"إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv"))+(fogs.length?"":"<br>لا توجد مناطق بهذه الدرجة في هذا الوقت");
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
@@ -281,7 +328,7 @@ let flat=false;
 function show(f){flat=f;$("map").style.display=f?"none":"block";$("section").style.display=f?"block":"none";
   $("zoom").style.display=f?"none":"flex";draw();if(!f)Plotly.Plots.resize("map");}
 function side(){show(true);}
-$("air").onchange=()=>draw();
+$("air").onchange=$("kind").onchange=()=>draw();
 document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
 function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
   if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:0},up:{x:0,y:0,z:1}}});return;}
@@ -293,11 +340,19 @@ draw();
 </script></body></html>"""
 
 
+def dust_pm_safe():
+    try:
+        return dust_pm()
+    except Exception as e:
+        print("تعذر بيانات الغبار:", e)
+        return None
+
+
 def main():
     results = json.loads(Path("results.json").read_text(encoding="utf-8"))
     html = PAGE
     ground = terrain()
-    for key, data in (("__TERRAIN__", ground), ("__GRID__", grid(results, ground)), ("__RESULTS__", results),
+    for key, data in (("__TERRAIN__", ground), ("__GRID__", grid(results, ground, dust_pm_safe())), ("__RESULTS__", results),
                       ("__CITIES__", CITIES), ("__LEVELS__", levels(results)), ("__BORDERS__", borders())):
         html = html.replace(key, json.dumps(data, ensure_ascii=False))
     html = html.replace("__PLOTLY__", get_plotlyjs())
