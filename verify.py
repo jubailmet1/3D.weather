@@ -27,6 +27,67 @@ def save_forecasts(log, results):
                 log.setdefault("fvals", {})[key] = r["values"]
 
 
+def save_storm(log):
+    """يحفظ توقع المطر (مم/3س) ومؤشر الرعد بمهلة 12-24 ساعة لكل مدينة، دون حكم مسبق على العتبة."""
+    p = Path("storm.json")
+    if not p.exists():
+        return
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if not data:
+        return
+    cycle = datetime.fromisoformat(min(data))
+    for valid, cities in data.items():
+        lead = (datetime.fromisoformat(valid) - cycle).total_seconds() / 3600
+        if 12 <= lead <= 24:
+            for city, d in cities.items():
+                log.setdefault("storm", {}).setdefault(f"{city}|{valid}", d)
+
+
+def wx_flags(raw):
+    body = re.split(r" (?:TEMPO|BECMG|NOSIG|RMK)", raw)[0]
+    rain = ts = False
+    for t in body.split():
+        if t.startswith("VC"):
+            continue
+        c = t.lstrip("+-")
+        rain |= bool(re.fullmatch(r"(SH|TS|FZ)?(DZ|RA)+(SN)?", c))
+        ts |= c.startswith("TS") and len(c) <= 6
+    return rain, ts
+
+
+RAIN_T, TS_T = (0.5, 1.0, 2.0), (20, 40, 60)
+
+
+def storm_report(log, now):
+    """مطر: رصد RA خلال 3 ساعات قبل وقت الصلاحية. رعد: TS خلال 90 دقيقة. جداول عند عدة عتب."""
+    rows = []
+    for key, d in log.get("storm", {}).items():
+        city, valid = key.split("|")
+        t = datetime.fromisoformat(valid)
+        if t + timedelta(minutes=90) > now or city not in STATIONS:
+            continue
+        st = STATIONS[city]
+        obs = [(int(k.split("|")[1]), o["raw"]) for k, o in log["obs"].items() if k.split("|")[0] == st]
+        rn = [wx_flags(r)[0] for ts_, r in obs if t.timestamp() - 10800 <= ts_ <= t.timestamp()]
+        th = [wx_flags(r)[1] for ts_, r in obs if abs(ts_ - t.timestamp()) <= 5400]
+        rows.append((d.get("rain"), any(rn) if rn else None, d.get("ts"), any(th) if th else None))
+    def table(idx, vals, label):
+        out = f"<tr><th>{label}</th><th>إصابة</th><th>إنذار كاذب</th><th>فاتنا</th><th>نفي صحيح</th></tr>"
+        for th_ in vals:
+            use = [r for r in rows if r[idx] is not None and r[idx + 1] is not None]
+            tp = sum(r[idx] >= th_ and r[idx + 1] for r in use)
+            fp = sum(r[idx] >= th_ and not r[idx + 1] for r in use)
+            fn = sum(r[idx] < th_ and r[idx + 1] for r in use)
+            tn = sum(r[idx] < th_ and not r[idx + 1] for r in use)
+            out += f"<tr><td>{th_}</td><td>{tp}</td><td>{fp}</td><td>{fn}</td><td>{tn}</td></tr>"
+        return out
+    n = sum(1 for r in rows if r[0] is not None and r[1] is not None)
+    m = sum(1 for r in rows if r[2] is not None and r[3] is not None)
+    return (f"<h3>المطر والرعد: التوقع مقابل METAR (تسجيل حي)</h3><p>مقارنات المطر: {n}، الرعد: {m}. "
+            f"الحوادث نادرة فالعدد القليل لا يكفي للحكم.</p>"
+            f"<table>{table(0, RAIN_T, 'عتبة المطر (مم/3س)')}</table><table>{table(2, TS_T, 'عتبة مؤشر الرعد')}</table>")
+
+
 def save_metars(log):
     r = requests.get(API, params={"ids": ",".join(STATIONS.values()),
                                   "format": "json", "hours": 48}, timeout=60)
@@ -145,6 +206,7 @@ def main():
     log = json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else {
         "forecasts": {}, "obs": {}}
     save_forecasts(log, json.loads(Path("results.json").read_text(encoding="utf-8")))
+    save_storm(log)
     try:
         save_metars(log)
     except (requests.RequestException, ValueError) as e:
@@ -152,7 +214,8 @@ def main():
     LOG.parent.mkdir(exist_ok=True)
     LOG.write_text(json.dumps(log, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     rows = compare(log, datetime.now(timezone.utc))
-    Path("site/verify.html").write_text(report(rows, phen_report(compare_phen(log, datetime.now(timezone.utc)))), encoding="utf-8")
+    Path("site/verify.html").write_text(report(rows, phen_report(compare_phen(log, datetime.now(timezone.utc)))
+                                                      + storm_report(log, datetime.now(timezone.utc))), encoding="utf-8")
     page = Path("site/index.html")
     link = '<p><a style="color:#8cf" href="verify.html">سجل التحقق من التوقعات</a></p>'
     bt = Path("data/backtest.html")
