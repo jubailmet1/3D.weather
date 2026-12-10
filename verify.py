@@ -154,6 +154,10 @@ def main():
     Path("site/verify.html").write_text(report(rows, phen_report(compare_phen(log, datetime.now(timezone.utc)))), encoding="utf-8")
     page = Path("site/index.html")
     link = '<p><a style="color:#8cf" href="verify.html">سجل التحقق من التوقعات</a></p>'
+    bt = Path("data/backtest.html")
+    if bt.exists():  # نتيجة الاختبار على الأحداث الماضية (من workflow منفصل)
+        Path("site/backtest.html").write_text(bt.read_text(encoding="utf-8"), encoding="utf-8")
+        link += '<p><a style="color:#8cf" href="backtest.html">اختبار على أحداث ماضية</a></p>'
     page.write_text(page.read_text(encoding="utf-8").replace("</h3>", "</h3>" + link, 1), encoding="utf-8")
     stations = sorted({k.split("|")[0] for k in log["obs"]})
     print("توقعات:", len(log["forecasts"]), "رصدات:", len(log["obs"]), "محطات:", stations, "مقارنات:", len(rows))
