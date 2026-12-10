@@ -96,8 +96,9 @@ def compare_phen(log, now):
         t = datetime.fromisoformat(valid)
         if t + timedelta(minutes=90) > now:
             continue
-        near = sorted((abs(int(k.split("|")[1]) - t.timestamp()), o) for k, o in log["obs"].items()
-                      if k.split("|")[0] == STATIONS[city] and abs(int(k.split("|")[1]) - t.timestamp()) <= 5400)
+        near = sorted(((abs(int(k.split("|")[1]) - t.timestamp()), o) for k, o in log["obs"].items()
+                       if k.split("|")[0] == STATIONS[city] and abs(int(k.split("|")[1]) - t.timestamp()) <= 5400),
+                      key=lambda x: x[0])
         if near:
             vis, cat = parse_obs(near[0][1]["raw"])
             rows.append((t, city, f["vis"], vis, PRED.get(f["code"], "سديم"), cat))
