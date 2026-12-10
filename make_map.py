@@ -47,6 +47,7 @@ def levels(results):
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
+    storm_log = {}
     for valid in times:
         hour = int((datetime.fromisoformat(valid) - cycle).total_seconds() // 3600)
         fetch(cycle, hour)
@@ -241,6 +242,10 @@ def grid(results, ground, dpm=None):
                     rain_field[lat, lon] = rain.get((lat, lon), 0)
                 if cape and cin and pwat:
                     thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon])
+        storm_log[valid] = {}
+        for city, (clat, clon, _) in CITIES.items():  # قيم المطر والرعد عند المدن للتسجيل والتحقق لاحقا
+            k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
+            storm_log[valid][city] = {"rain": rain_field.get(k), "ts": thunder_field.get(k)}
         dust_field = {}
         for lat in range(10, 36):
             for lon in range(32, 63):
@@ -264,6 +269,7 @@ def grid(results, ground, dpm=None):
             la, lo = [float(a) for a in range(10, 36)], [float(o) for o in range(32, 63)]
             out[valid]["dust"] = [shapes(dust_field, la, lo, t) for t in (50, 65, 80)]
         print(valid, "مضلعات:", sum(len(b) for v in out[valid].values() for b in v))
+    Path("storm.json").write_text(json.dumps(storm_log, ensure_ascii=False), encoding="utf-8")
     return out
 
 
