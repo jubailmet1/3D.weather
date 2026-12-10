@@ -68,6 +68,7 @@ def variables(p, sector, valid):
     local = (valid + timedelta(hours=3)).hour  # توقيت السعودية
     return {"is_night": int(local >= 18 or local <= 6),
             "spread": round(t - td, 1), "wind": round(wind, 1),
+            "temp": round(t, 1), "dir": round(direction),
             "low_cloud": p.get(("lcc", "lowCloudLayer")),
             "inversion": round(p[("t", "isobaricInhPa")] - 273.15 - t, 1),
             "onshore": onshore,
