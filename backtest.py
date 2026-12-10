@@ -88,7 +88,10 @@ def read_points(path="bt.grib2"):
             if key[0] == "tp":
                 key = ("tp", str(ec.codes_get(g, "stepRange")))
             for icao, (_, lat, lon, _) in POINTS.items():
-                out[icao][key] = ec.codes_grib_find_nearest(g, lat, lon)[0].value
+                val = ec.codes_grib_find_nearest(g, lat, lon)[0].value
+                out[icao][key] = val
+                if key[0] in ("cape", "cin", "pwat"):  # نوع المستوى يختلف بين الإصدارات؛ نعتمد الاسم فقط
+                    out[icao][("sn", key[0])] = val
             ec.codes_release(g)
     return out
 
@@ -100,8 +103,8 @@ def predict(p, sector, when):
     rain = next((v for (n, sr), v in p.items() if n == "tp" and re.fullmatch(r"(\d+)-(\d+)", sr)
                  and int(sr.split("-")[1]) - int(sr.split("-")[0]) == 3), None)
     thunder = None
-    if all(k in p for k in (("cape", "surface"), ("cin", "surface"), ("pwat", "entireAtmosphere"))):
-        thunder = thunder_index(p["cape", "surface"], p["cin", "surface"], p["pwat", "entireAtmosphere"])
+    if all(("sn", k) in p for k in ("cape", "cin", "pwat")):
+        thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"])
     return {"fog": max(x["score"] for x in s.values()), "rain": rain, "ts": thunder}
 
 
