@@ -146,7 +146,7 @@ def build(results):
                     q["nitrogen_dioxide"] or 10, q["sulphur_dioxide"] or 5, q["ozone"] or 60, 2, sea_m, industrial)
             vis = visibility_km(*args)
             code, ar = wmo(vis, v["rh"], v["temp"], q["pm2_5"], pm10, kn)
-            rows.append({"t": when.astimezone(KSA).strftime("%d/%m %H:%M"), "vis": round(vis, 1), "code": code,
+            rows.append({"valid": when.isoformat(), "t": when.astimezone(KSA).strftime("%d/%m %H:%M"), "vis": round(vis, 1), "code": code,
                          "ar": ar, "dust": None if q.get("dust") is None else round(q["dust"]), "pm10": round(pm10), "pm25": round(q["pm2_5"]),
                          "rh": round(v["rh"]), "kn": round(kn), "spread": v["spread"]})
         out[city] = rows
@@ -170,9 +170,25 @@ D[$("c").value].map(r=>"<tr class='"+r.code+"'><td>"+r.t+"</td><td>"+r.vis+"</td
 $("c").onchange=draw;draw();</script></body></html>"""
 
 
+def save_phen(data, results):
+    """يحفظ أول توقع بمهلة 12-24 ساعة (رؤية وظاهرة) للمقارنة لاحقا برصد METAR."""
+    log_path = Path("data/log.json")
+    log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {"forecasts": {}, "obs": {}}
+    cycle = datetime.fromisoformat(min(r["valid_utc"] for r in results))
+    for city, rows in data.items():
+        for r in rows:
+            lead = (datetime.fromisoformat(r["valid"]) - cycle).total_seconds() / 3600
+            if 12 <= lead <= 24:
+                log.setdefault("phen", {}).setdefault(f"{city}|{r['valid']}", {
+                    k: r[k] for k in ("vis", "code", "pm10", "pm25", "rh", "kn", "spread")})
+    log_path.parent.mkdir(exist_ok=True)
+    log_path.write_text(json.dumps(log, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+
+
 def main():
     results = json.loads(Path("results.json").read_text(encoding="utf-8"))
     data, notes = build(results)
+    save_phen(data, results)
     Path("site/visibility.html").write_text(
         PAGE.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("NOTES", " ".join(notes)),
         encoding="utf-8")
