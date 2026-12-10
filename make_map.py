@@ -47,7 +47,6 @@ def levels(results):
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
-    storm_log = {}
     for valid in times:
         hour = int((datetime.fromisoformat(valid) - cycle).total_seconds() // 3600)
         fetch(cycle, hour)
@@ -210,6 +209,7 @@ def grid(results, ground, dpm=None):
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
+    storm_log = {}
     for valid in times:
         when = datetime.fromisoformat(valid)
         fetch(cycle, int((when - cycle).total_seconds() // 3600))
