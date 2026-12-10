@@ -28,7 +28,10 @@ jobs:
       - run: python visibility.py
         continue-on-error: true
       - run: python verify.py
-        continue-on-error: true
+      - name: Check site files
+        run: |
+          ls -la site
+          grep -c 'verify.html' site/index.html || true
       - name: Save log
         continue-on-error: true
         run: |
