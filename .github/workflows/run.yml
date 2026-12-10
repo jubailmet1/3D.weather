@@ -27,6 +27,8 @@ jobs:
       - run: python make_map.py
       - run: python verify.py
         continue-on-error: true
+      - run: python visibility.py
+        continue-on-error: true
       - name: Save log
         continue-on-error: true
         run: |
