@@ -29,7 +29,7 @@ NAMES = {"fog": "ضباب", "rain": "مطر (≥2 مم/3س)", "ts": "رعد (م�
 
 WANT = {("TMP", "2 m above ground"), ("DPT", "2 m above ground"), ("RH", "2 m above ground"),
         ("UGRD", "10 m above ground"), ("VGRD", "10 m above ground"), ("LCDC", "low cloud layer"),
-        ("TMP", "925 mb"), ("TMP", "surface"), ("CAPE", "surface"), ("CIN", "surface"),
+        ("TMP", "925 mb"), ("TMP", "surface"), ("CAPE", "surface"), ("CAPE", "255-0 mb above ground"), ("CIN", "surface"),
         ("PWAT", "entire atmosphere (considered as a single layer)")}
 
 
@@ -91,7 +91,8 @@ def read_points(path="bt.grib2"):
                 val = ec.codes_grib_find_nearest(g, lat, lon)[0].value
                 out[icao][key] = val
                 if key[0] in ("cape", "cin", "pwat"):  # نوع المستوى يختلف بين الإصدارات؛ نعتمد الاسم فقط
-                    out[icao][("sn", key[0])] = val
+                    sn = "mucape" if key[0] == "cape" and key[1] != "surface" else key[0]
+                    out[icao][("sn", sn)] = val
             ec.codes_release(g)
     return out
 
@@ -104,7 +105,7 @@ def predict(p, sector, when):
                  and int(sr.split("-")[1]) - int(sr.split("-")[0]) == 3), None)
     thunder = None
     if all(("sn", k) in p for k in ("cape", "cin", "pwat")):
-        thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"])
+        thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"], p.get(("sn", "mucape")))
     return {"fog": max(x["score"] for x in s.values()), "rain": rain, "ts": thunder}
 
 
