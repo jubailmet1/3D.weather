@@ -198,7 +198,7 @@ def rain_3h(sf):
     return None
 
 
-def thunder_index(cape, cin, pwat, mucape=None, rh700=None, w700=None):
+def thunder_index(cape, cin, pwat, mucape=None, rh700=None, w700=None, dyn_scale=1.0):
     """مؤشر رعد 0-100 هو الأكبر من مركبتين:
     1) حمل حراري: CAPE مخفضا بالكبح CIN ومقيدا بالرطوبة المتاحة (يكشف رعد الساحل والصيف).
     2) ديناميكي: رطوبة 700 hPa × حركة صاعدة عندها (يكشف رعد المنخفضات العلوية في الشمال حيث CAPE صفر).
@@ -207,7 +207,7 @@ def thunder_index(cape, cin, pwat, mucape=None, rh700=None, w700=None):
     conv = 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
     if rh700 is None or w700 is None:
         return conv
-    dyn = 100 * min(1, max(0, (rh700 - 40) / 40)) * min(1, max(0, -w700 / 0.4))
+    dyn = dyn_scale * 100 * min(1, max(0, (rh700 - 40) / 40)) * min(1, max(0, -w700 / 0.4))
     return max(conv, dyn)
 
 
@@ -260,7 +260,8 @@ def grid(results, ground, dpm=None):
                 if cape and cin and pwat:
                     thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon], None,
                                                             rh700[lat, lon] if rh700 else None,
-                                                            w700[lat, lon] if w700 and (lat, lon) not in mtn else None)
+                                                            w700[lat, lon] if w700 else None,
+                                                            0.5 if (lat, lon) in mtn else 1.0)
         storm_log[valid] = {}
         for city, (_, clat, clon) in AIRPORTS.items():  # قيم المطر والرعد عند المطارات للتسجيل والتحقق لاحقا
             k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
@@ -375,7 +376,7 @@ function draw(){
   const KIND=$("kind").value, DB=["رؤية ≤5 كم","رؤية ≤3.5 كم","رؤية ≤2 كم"];
   const RB=["مطر ≥2 مم/3س","≥10 مم/3س (غزير)","≥25 مم/3س (غزير جدا)"], TB=["رعد محتمل (ضعيف)","رعد محتمل (متوسط)","رعد محتمل (قوي)"];
   const LAB={rad:BANDS.map(n=>"إشعاعي "+n),adv:BANDS.map(n=>"انجرافي "+n),dust:DB.map(n=>"غبار "+n),rain:RB,thunder:TB,dust_gefs:["غبار محتمل ≥100 µg/m³","غبار كثيف ≥200","غبار شديد ≥400"]};
-  const TITLE={dust_gefs:"غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (الأغمق أكثف): ",dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية: CAPE + رطوبة وحركة صاعدة عند 700 hPa (فوق 2000م بالحمل الحراري فقط) (الأغمق أقوى): "};
+  const TITLE={dust_gefs:"غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (الأغمق أكثف): ",dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية: CAPE + رطوبة وحركة صاعدة عند 700 hPa (الأضعف فوق 2000م) (الأغمق أقوى): "};
   const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];((G[t][k]||[])[b]||[]).forEach(p=>{const s=x.length;
       for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
       for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
