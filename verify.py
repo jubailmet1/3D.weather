@@ -173,7 +173,7 @@ def compare_phen(log, now):
                       key=lambda x: x[0])
         if near:
             vis, cat = parse_obs(near[0][1]["raw"])
-            rows.append((t, city, f["vis"], vis, PRED.get(f["code"], "سديم"), cat))
+            rows.append((t, city, f["vis"], vis, PRED.get(f["code"], "سديم"), cat, f.get("vis_c")))
     return sorted(rows, reverse=True)
 
 
@@ -185,10 +185,14 @@ def phen_report(rows):
         conf += tr([p, *(sum(1 for r in rows if r[4] == p and r[5] == o) for o in cats)])
     errs = [abs(min(r[2], 10) - min(r[3] / 1000, 10)) for r in rows if r[3] is not None]
     mae = f"{sum(errs) / len(errs):.1f}" if errs else "-"
+    ec_ = [abs(min(r[6], 10) - min(r[3] / 1000, 10)) for r in rows if r[3] is not None and r[6] is not None]
+    mae_c = f"{sum(ec_) / len(ec_):.1f} (من {len(ec_)})" if ec_ else "-"
+    eg_ = [abs(min(r[2], 10) - min(r[3] / 1000, 10)) for r in rows if r[3] is not None and r[6] is not None]
+    mae_g = f"{sum(eg_) / len(eg_):.1f}" if eg_ else "-"
     recent = tr(["الوقت", "المدينة", "رؤية متوقعة", "رؤية مرصودة", "متوقع", "مرصود"], "th")
-    for t, city, pv, ov, pc, oc in rows[:60]:
+    for t, city, pv, ov, pc, oc, _vc in rows[:60]:
         recent += tr([f"{t.astimezone(KSA):%d/%m %H:%M}", city, pv, "-" if ov is None else round(ov / 1000, 1), pc, oc])
-    return f"<h3>الرؤية والظاهرة: التوقع مقابل METAR</h3><p>عدد المقارنات: {len(rows)}. متوسط خطأ الرؤية (بحد أقصى 10 كم): {mae} كم.</p><table>{conf}</table><table>{recent}</table>"
+    return f"<h3>الرؤية والظاهرة: التوقع مقابل METAR</h3><p>عدد المقارنات: {len(rows)}. متوسط خطأ الرؤية (بحد أقصى 10 كم): {mae} كم.</p><p>مقارنة المصدرين على نفس الحالات: GEFS {mae_g} كم مقابل CAMS {mae_c} كم (الأقل أفضل).</p><table>{conf}</table><table>{recent}</table>"
 
 
 def report(rows, phen=""):
