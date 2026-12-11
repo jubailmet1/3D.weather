@@ -9,6 +9,7 @@ from plotly.offline import get_plotlyjs
 from download import CITIES, URL, latest_cycle, fetch, variables
 from fog_score import score_fog
 from visibility import visibility_km, AQ
+from gefs_dust import dust_for, LATS, LONS
 
 
 def terrain():
@@ -196,11 +197,8 @@ def rain_3h(sf):
 
 def thunder_index(cape, cin, pwat, mucape=None):
     """مؤشر رعد 0-100: طاقة الحمل (CAPE) مخفضة بالكبح (CIN) ومقيدة بالرطوبة المتاحة.
-    الحمل المرتفع (مصدره فوق السطح) لا يكبحه CIN السطح، فنأخذ الأكبر من الحالتين."""
-    wet = min(1, max(0, pwat) / 25)
-    surface = min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200))
-    elevated = min(1, max(0, mucape or 0) / 2000)
-    return 100 * max(surface, elevated) * wet
+    mucape يُهمل عمدا: اختبرناه على أحداث ماضية فزاد الإنذارات الكاذبة 4 أضعاف دون كشف الرعد الشمالي."""
+    return 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
 
 
 def grid(results, ground, dpm=None):
@@ -254,6 +252,15 @@ def grid(results, ground, dpm=None):
         for city, (clat, clon, _) in CITIES.items():  # قيم المطر والرعد عند المدن للتسجيل والتحقق لاحقا
             k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
             storm_log[valid][city] = {"rain": rain_field.get(k), "ts": thunder_field.get(k)}
+        try:  # غبار GEFS-Aerosols: PM10 غبار سطحي µg/m3، ويظهر على الخريطة بدل تقدير CAMS إن توفر
+            gd, gcyc, glead = dust_for(when)
+        except Exception as e:
+            print("تعذر غبار GEFS:", e.__class__.__name__, e)
+            gd = None
+        if gd:
+            for city, (clat, clon, _) in CITIES.items():
+                k = (min(LATS, key=lambda a: abs(a - clat)), min(LONS, key=lambda o: abs(o - clon)))
+                storm_log[valid][city]["dust"] = round(gd.get(k, 0), 1)
         dust_field = {}
         for lat in range(10, 36):
             for lon in range(32, 63):
@@ -276,6 +283,8 @@ def grid(results, ground, dpm=None):
         if dust_field:
             la, lo = [float(a) for a in range(10, 36)], [float(o) for o in range(32, 63)]
             out[valid]["dust"] = [shapes(dust_field, la, lo, t) for t in (50, 65, 80)]
+        if gd:
+            out[valid]["dust_gefs"] = [shapes(gd, list(LATS), list(LONS), t) for t in (100, 200, 400)]
         print(valid, "مضلعات:", sum(len(b) for v in out[valid].values() for b in v))
     Path("storm.json").write_text(json.dumps(storm_log, ensure_ascii=False), encoding="utf-8")
     return out
@@ -349,20 +358,21 @@ function draw(){
     text:["",...shown.map(m=>"<b>"+m+"mb "+Math.round(L[t][names[0]].find(l=>l.mb===m).ft/100)/10+"k ft</b>")],
     textposition:"middle left",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
   const BANDS=["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"];
-  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"],dust:["#ffd9a0","#ff9f2e","#b35a00"],rain:["#a8d8ff","#2f8cff","#0a3fb0"],thunder:["#ffb0b0","#ff4a4a","#a80000"]};
+  const SHADE={rad:["#ffb3da","#ff4fae","#c4006a"],adv:["#cdb0ff","#9a5cf0","#5a12b8"],dust:["#ffd9a0","#ff9f2e","#b35a00"],rain:["#a8d8ff","#2f8cff","#0a3fb0"],thunder:["#ffb0b0","#ff4a4a","#a80000"],dust_gefs:["#ffd9a0","#ff9f2e","#b35a00"]};
   const KIND=$("kind").value, DB=["رؤية ≤5 كم","رؤية ≤3.5 كم","رؤية ≤2 كم"];
   const RB=["مطر ≥2 مم/3س","≥10 مم/3س (غزير)","≥25 مم/3س (غزير جدا)"], TB=["رعد محتمل (ضعيف)","رعد محتمل (متوسط)","رعد محتمل (قوي)"];
-  const LAB={rad:BANDS.map(n=>"إشعاعي "+n),adv:BANDS.map(n=>"انجرافي "+n),dust:DB.map(n=>"غبار "+n),rain:RB,thunder:TB};
-  const TITLE={dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية من CAPE (الأغمق أقوى): "};
+  const LAB={rad:BANDS.map(n=>"إشعاعي "+n),adv:BANDS.map(n=>"انجرافي "+n),dust:DB.map(n=>"غبار "+n),rain:RB,thunder:TB,dust_gefs:["غبار محتمل ≥100 µg/m³","غبار كثيف ≥200","غبار شديد ≥400"]};
+  const TITLE={dust_gefs:"غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (الأغمق أكثف): ",dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية من CAPE (الأغمق أقوى): "};
   const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];((G[t][k]||[])[b]||[]).forEach(p=>{const s=x.length;
       for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
       for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
     return {type:"mesh3d",x,y,z:x.map(()=>0.1+b*0.04+(k==="adv"?0.02:0)),i,j,k:q,color:SHADE[k][b],opacity:1,flatshading:true,
       lighting:{ambient:1,diffuse:0,specular:0},name:LAB[k][b],hoverinfo:"name"};};
-  const KS=KIND==="fog"?["rad","adv"]:[KIND];
+  const DK=(KIND==="dust"&&G[t].dust_gefs)?"dust_gefs":KIND;  // غبار GEFS إن توفر وإلا تقدير CAMS
+  const KS=KIND==="fog"?["rad","adv"]:[DK];
   const fogs=KS.flatMap(k=>[0,1,2].filter(b=>G[t][k]&&G[t][k][b]&&G[t][k][b].length).map(b=>mesh(k,b)));
   const key=k=>BANDS.map((n,b)=>'<span style="color:'+SHADE[k][b]+'">■</span> '+n).join(" · ");
-  $("fognote").innerHTML=(KIND!=="fog"?TITLE[KIND]+LAB[KIND].map((n,b)=>'<span style="color:'+SHADE[KIND][b]+'">■</span> '+n).join(" · ")+(G[t][KIND]?"":"<br>لا بيانات لهذه الظاهرة في هذا الوقت"):"إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv"))+(fogs.length?"":"<br>لا توجد مناطق بهذه الدرجة في هذا الوقت");
+  $("fognote").innerHTML=(KIND!=="fog"?TITLE[DK]+LAB[DK].map((n,b)=>'<span style="color:'+SHADE[DK][b]+'">■</span> '+n).join(" · ")+(G[t][DK]?"":"<br>لا بيانات لهذه الظاهرة في هذا الوقت"):"إشعاعي: "+key("rad")+"<br>انجرافي: "+key("adv"))+(fogs.length?"":"<br>لا توجد مناطق بهذه الدرجة في هذا الوقت");
   const air=names.filter(inView).flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
   const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
     text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",
