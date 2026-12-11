@@ -10,6 +10,7 @@ from download import CITIES, URL, latest_cycle, fetch, variables
 from fog_score import score_fog
 from visibility import visibility_km, AQ
 from gefs_dust import dust_for, LATS, LONS
+from airports import AIRPORTS
 
 
 def terrain():
@@ -212,13 +213,15 @@ def thunder_index(cape, cin, pwat, mucape=None, rh700=None, w700=None):
 
 def grid(results, ground, dpm=None):
     """درجة الضباب الإشعاعي والانجرافي كمناطق كنتورية (50 و65 و80)."""
-    sea, high = set(), set()
+    sea, high, mtn = set(), set(), set()
     for i, lat in enumerate(ground["y"]):
         for j, lon in enumerate(ground["x"]):
             if ground["color"][i][j] == -1500:
                 sea.add((lat, lon))
             if ground["z"][i][j] > 2000:  # بالقدم: 925mb قريب من الأرض
                 high.add((lat, lon))
+            if ground["z"][i][j] > 6500:  # نحو 2000م: 700hPa قريب من الأرض هناك والحركة الرأسية تأثرها التضاريس
+                mtn.add((lat, lon))
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
@@ -257,9 +260,9 @@ def grid(results, ground, dpm=None):
                 if cape and cin and pwat:
                     thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon], None,
                                                             rh700[lat, lon] if rh700 else None,
-                                                            w700[lat, lon] if w700 else None)
+                                                            w700[lat, lon] if w700 and (lat, lon) not in mtn else None)
         storm_log[valid] = {}
-        for city, (clat, clon, _) in CITIES.items():  # قيم المطر والرعد عند المدن للتسجيل والتحقق لاحقا
+        for city, (_, clat, clon) in AIRPORTS.items():  # قيم المطر والرعد عند المطارات للتسجيل والتحقق لاحقا
             k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
             storm_log[valid][city] = {"rain": rain_field.get(k), "ts": thunder_field.get(k)}
         try:  # غبار GEFS-Aerosols: PM10 غبار سطحي µg/m3، ويظهر على الخريطة بدل تقدير CAMS إن توفر
@@ -268,7 +271,7 @@ def grid(results, ground, dpm=None):
             print("تعذر غبار GEFS:", e.__class__.__name__, e)
             gd = None
         if gd:
-            for city, (clat, clon, _) in CITIES.items():
+            for city, (_, clat, clon) in AIRPORTS.items():
                 k = (min(LATS, key=lambda a: abs(a - clat)), min(LONS, key=lambda o: abs(o - clon)))
                 storm_log[valid][city]["dust"] = round(gd.get(k, 0), 1)
         dust_field = {}
@@ -372,7 +375,7 @@ function draw(){
   const KIND=$("kind").value, DB=["رؤية ≤5 كم","رؤية ≤3.5 كم","رؤية ≤2 كم"];
   const RB=["مطر ≥2 مم/3س","≥10 مم/3س (غزير)","≥25 مم/3س (غزير جدا)"], TB=["رعد محتمل (ضعيف)","رعد محتمل (متوسط)","رعد محتمل (قوي)"];
   const LAB={rad:BANDS.map(n=>"إشعاعي "+n),adv:BANDS.map(n=>"انجرافي "+n),dust:DB.map(n=>"غبار "+n),rain:RB,thunder:TB,dust_gefs:["غبار محتمل ≥100 µg/m³","غبار كثيف ≥200","غبار شديد ≥400"]};
-  const TITLE={dust_gefs:"غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (الأغمق أكثف): ",dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية من CAPE (الأغمق أقوى): "};
+  const TITLE={dust_gefs:"غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (الأغمق أكثف): ",dust:"غبار (الأغمق أقل رؤية): ",rain:"أمطار آخر 3 ساعات (الأغمق أغزر): ",thunder:"عواصف رعدية: CAPE + رطوبة وحركة صاعدة عند 700 hPa (فوق 2000م بالحمل الحراري فقط) (الأغمق أقوى): "};
   const mesh=(k,b)=>{const x=[],y=[],i=[],j=[],q=[];((G[t][k]||[])[b]||[]).forEach(p=>{const s=x.length;
       for(let n=0;n<p.length;n+=2){x.push(p[n]);y.push(p[n+1]);}
       for(let n=1;n<p.length/2-1;n++){i.push(s);j.push(s+n);q.push(s+n+1);}});
