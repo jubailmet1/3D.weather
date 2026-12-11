@@ -3,9 +3,11 @@ import json, re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import requests
+from airports import AIRPORTS
 
 STATIONS = {"الدمام": "OEDF", "الدوحة": "OTHH", "جدة": "OEJN",
             "الأحساء": "OEAH", "الجبيل": "OEJB"}
+ALL_STATIONS = {c: a[0] for c, a in AIRPORTS.items()}  # للمطر والرعد والغبار
 API = "https://aviationweather.gov/api/data/metar"
 LOG = Path("data/log.json")
 THRESHOLD = 50
@@ -70,9 +72,9 @@ def storm_report(log, now):
     for key, d in log.get("storm", {}).items():
         city, valid = key.split("|")
         t = datetime.fromisoformat(valid)
-        if t + timedelta(minutes=90) > now or city not in STATIONS:
+        if t + timedelta(minutes=90) > now or city not in ALL_STATIONS:
             continue
-        st = STATIONS[city]
+        st = ALL_STATIONS[city]
         obs = [(int(k.split("|")[1]), o["raw"]) for k, o in log["obs"].items() if k.split("|")[0] == st]
         rn = [wx_flags(r)[0] for ts_, r in obs if t.timestamp() - 10800 <= ts_ <= t.timestamp()]
         th = [wx_flags(r)[1] for ts_, r in obs if abs(ts_ - t.timestamp()) <= 5400]
@@ -100,7 +102,7 @@ def storm_report(log, now):
 
 
 def save_metars(log):
-    r = requests.get(API, params={"ids": ",".join(STATIONS.values()),
+    r = requests.get(API, params={"ids": ",".join({*STATIONS.values(), *ALL_STATIONS.values()}),
                                   "format": "json", "hours": 48}, timeout=60)
     r.raise_for_status()
     for m in (r.json() if r.status_code != 204 else []):
