@@ -32,7 +32,11 @@ NAMES = {"fog": "ضباب", "rain": "مطر (≥2 مم/3س)", "ts": "رعد (م�
 WANT = {("TMP", "2 m above ground"), ("DPT", "2 m above ground"), ("RH", "2 m above ground"),
         ("UGRD", "10 m above ground"), ("VGRD", "10 m above ground"), ("LCDC", "low cloud layer"),
         ("TMP", "925 mb"), ("TMP", "surface"), ("CAPE", "surface"), ("CIN", "surface"),
-        ("PWAT", "entire atmosphere (considered as a single layer)")}
+        ("PWAT", "entire atmosphere (considered as a single layer)"),
+        # حقول ديناميكية للرعد في الشمال (CAPE السطحي يفوّته): برودة وعدم استقرار وحركة صاعدة وطاقة علوية
+        ("TMP", "700 mb"), ("TMP", "500 mb"), ("RH", "700 mb"), ("RH", "850 mb"), ("VVEL", "700 mb"),
+        ("UGRD", "500 mb"), ("VGRD", "500 mb"), ("ABSV", "500 mb"), ("LFTX", "500-1000 mb"),
+        ("4LFTX", "180-0 mb above ground"), ("HLCY", "3000-0 m above ground")}
 
 
 def select(idx_text):
@@ -89,8 +93,12 @@ def read_points(path="bt.grib2"):
             key = (ec.codes_get(g, "shortName"), ec.codes_get(g, "typeOfLevel"))
             if key[0] == "tp":
                 key = ("tp", str(ec.codes_get(g, "stepRange")))
+            lvl = ec.codes_get(g, "level")
             for icao, (_, lat, lon, _) in POINTS.items():
                 val = ec.codes_grib_find_nearest(g, lat, lon)[0].value
+                out[icao][("aux", key[0], lvl)] = val  # كل الحقول بالمستوى، لتحليل الرعد لاحقا
+                if key[1] == "isobaricInhPa" and lvl != 925:
+                    continue  # 925 وحده يغذي مفتاح الانقلاب الحراري كما كان
                 out[icao][key] = val
                 if key[0] in ("cape", "cin", "pwat"):  # نوع المستوى يختلف بين الإصدارات؛ نعتمد الاسم فقط
                     sn = "mucape" if key[0] == "cape" and key[1] != "surface" else key[0]
@@ -235,6 +243,9 @@ def run():
             for icao, (name, _, _, sector) in POINTS.items():
                 try:
                     pr = predict(points[icao], sector, t)
+                    pr["aux"] = {f"{k[1]}@{k[2]}": round(v, 4) for k, v in points[icao].items()
+                                 if k[0] == "aux" and v == v and abs(v) < 1e9
+                                 and k[1] in ("t", "r", "w", "u", "v", "absv", "lftx", "4lftx", "hlcy", "cape", "cin", "pwat")}
                     if dust:
                         pr["dust"], pr["dustaod"] = dust["dust"].get(icao), dust["dustaod"].get(icao)
                     else:
@@ -243,14 +254,15 @@ def run():
                     notes.append(f"حقل ناقص {e} في {name}")
                     continue
                 for kind, limit in THRESH.items():
-                    if pr[kind] is None:
+                    if kind == "aux" or pr[kind] is None:
                         continue
                     seen, raw = evaluate(pr[kind], obs.get(icao, []), t.timestamp(), kind)
                     if seen is None:
                         continue
                     rows.append({"day": str(day), "label": label, "t": t.astimezone(KSA).strftime("%d/%m %H:%M"),
                                  "point": name, "kind": kind, "value": round(pr[kind], 1),
-                                 "pred": pr[kind] >= limit, "obs": seen, "raw": raw[:90]})
+                                 "pred": pr[kind] >= limit, "obs": seen, "raw": raw[:90],
+                                 **({"aux": pr["aux"]} if kind == "ts" else {})})
         print("انتهى", day, "صفوف", len(rows))
     dust_seen = sum(1 for icao in obs for _, raw in obs[icao] if flags(raw)["dust"])
     return rows, sorted(set(notes))[:30], dust_seen
