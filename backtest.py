@@ -147,8 +147,8 @@ def predict(p, sector, when):
     """درجات التوقع من حقول GFS لنقطة: ضباب، مطر 3س بالمم، مؤشر رعد."""
     s = score_fog(variables(p, sector, when))
     s.pop("جبلي", None)
-    rain = next((v for (n, sr), v in p.items() if n == "tp" and re.fullmatch(r"(\d+)-(\d+)", sr)
-                 and int(sr.split("-")[1]) - int(sr.split("-")[0]) == 3), None)
+    rain = next((v for k, v in p.items() if len(k) == 2 and k[0] == "tp" and re.fullmatch(r"(\d+)-(\d+)", k[1])
+                 and int(k[1].split("-")[1]) - int(k[1].split("-")[0]) == 3), None)
     thunder = None
     if all(("sn", k) in p for k in ("cape", "cin", "pwat")):
         thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"], p.get(("sn", "mucape")))
