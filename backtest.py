@@ -248,6 +248,12 @@ def run():
             for icao, (name, _, _, sector) in POINTS.items():
                 try:
                     pr = predict(points[icao], sector, t)
+                    pp = points[icao]
+                    pr["fogaux"] = {n: round(pp[k], 3) for n, k in (
+                        ("t2", ("2t", "heightAboveGround")), ("d2", ("2d", "heightAboveGround")),
+                        ("rh2", ("2r", "heightAboveGround")), ("u10", ("10u", "heightAboveGround")),
+                        ("v10", ("10v", "heightAboveGround")), ("lcc", ("lcc", "lowCloudLayer")),
+                        ("t925", ("t", "isobaricInhPa")), ("ts", ("t", "surface"))) if k in pp}
                     pr["aux"] = {f"{k[1]}@{k[2]}": round(v, 4) for k, v in points[icao].items()
                                  if k[0] == "aux" and v == v and abs(v) < 1e9
                                  and k[1] in ("t", "r", "w", "u", "v", "absv", "lftx", "4lftx", "hlcy", "cape", "cin", "pwat")}
@@ -267,7 +273,7 @@ def run():
                     rows.append({"day": str(day), "label": label, "t": t.astimezone(KSA).strftime("%d/%m %H:%M"),
                                  "point": name, "kind": kind, "value": round(pr[kind], 1),
                                  "pred": pr[kind] >= limit, "obs": seen, "raw": raw[:90],
-                                 **({"aux": pr["aux"]} if kind == "ts" else {})})
+                                 **({"aux": pr["aux"]} if kind == "ts" else {"aux": pr["fogaux"]} if kind == "fog" else {})})
         print("انتهى", day, "صفوف", len(rows))
     dust_seen = sum(1 for icao in obs for _, raw in obs[icao] if flags(raw)["dust"])
     return rows, sorted(set(notes))[:30], dust_seen
