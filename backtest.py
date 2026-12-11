@@ -1,5 +1,5 @@
 """اختبار على أحداث ماضية: توقعات GFS المؤرشفة (AWS) مقابل رصد METAR المؤرشف (Iowa Mesonet).
-يختبر الضباب والمطر والرعد. الغبار لا يُختبر هنا لعدم توفر أرشيف CAMS بنفس المصدر."""
+يختبر الضباب والمطر والرعد، والغبار من GEFS-Aerosols (أرشيف NOAA على AWS دون حساب)."""
 import csv, io, json, re, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,6 +10,7 @@ from fog_score import score_fog
 from make_map import thunder_index
 
 S3 = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
+GEFS = "https://noaa-gefs-pds.s3.amazonaws.com"
 MESONET = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
 UTC = timezone.utc
 KSA = timezone(timedelta(hours=3))
@@ -24,12 +25,13 @@ POINTS = {"OEJN": ("جدة", 21.68, 39.16, (200, 340)), "OEMA": ("المدينة
 EVENTS = [("أمطار غزيرة (جدة وشمال المملكة)", "2025-12-09"), ("أمطار ورعد وبرد (مكة وجدة)", "2025-01-06"),
           ("عاصفة غبار (القصيم والرياض والكويت)", "2025-05-04"), ("عاصفة غبار (اليوم الثاني)", "2025-05-05"),
           ("ضباب كثيف (مطار الكويت)", "2025-11-09"), ("ضباب مع إنذار أحمر (الشرقية)", "2026-09-27")]
-THRESH = {"fog": 50, "rain": 2.0, "ts": 20}
-NAMES = {"fog": "ضباب", "rain": "مطر (≥2 مم/3س)", "ts": "رعد (مؤشر ≥20)"}
+THRESH = {"fog": 50, "rain": 2.0, "ts": 20, "dust": 150.0, "dustaod": 0.3}
+NAMES = {"fog": "ضباب", "rain": "مطر (≥2 مم/3س)", "ts": "رعد (مؤشر ≥20)",
+         "dust": "غبار سطحي (PM10 غبار ≥150 µg/m3)", "dustaod": "غبار (عمق بصري ≥0.3)"}
 
 WANT = {("TMP", "2 m above ground"), ("DPT", "2 m above ground"), ("RH", "2 m above ground"),
         ("UGRD", "10 m above ground"), ("VGRD", "10 m above ground"), ("LCDC", "low cloud layer"),
-        ("TMP", "925 mb"), ("TMP", "surface"), ("CAPE", "surface"), ("CAPE", "255-0 mb above ground"), ("CIN", "surface"),
+        ("TMP", "925 mb"), ("TMP", "surface"), ("CAPE", "surface"), ("CIN", "surface"),
         ("PWAT", "entire atmosphere (considered as a single layer)")}
 
 
@@ -94,6 +96,42 @@ def read_points(path="bt.grib2"):
                     sn = "mucape" if key[0] == "cape" and key[1] != "surface" else key[0]
                     out[icao][("sn", sn)] = val
             ec.codes_release(g)
+    return out
+
+
+def dust_rows(idx_text):
+    rows = []
+    for line in idx_text.strip().splitlines():
+        p = line.split(":")
+        if len(p) >= 6:
+            rows.append((int(p[1]), p[3], line))
+    return rows
+
+
+def get_dust(session, cycle, lead):
+    """غبار GEFS-Aerosols: تركيز الغبار السطحي PM10 (µg/m3) وعمق الغبار البصري 550nm لكل مطار."""
+    ymd, hh = f"{cycle:%Y%m%d}", f"{cycle:%H}"
+    key = f"gefs.{ymd}/{hh}/chem/pgrb2ap25/gefs.chem.t{hh}z.a2d_0p25.f{lead:03d}.grib2"
+    r = get(session, f"{GEFS}/{key}.idx")
+    if r.status_code == 404:
+        return None
+    rows = dust_rows(r.text)
+    wants = {"dust": lambda v, ln: v == "PMTC" and "aerosol=Dust dry" in ln,
+             "dustaod": lambda v, ln: v == "AOTK" and "aerosol=Dust dry" in ln and "5.45e-07" in ln}
+    out = {k: {} for k in wants}
+    for name, ok in wants.items():
+        for i, (off, var, line) in enumerate(rows):
+            if ok(var, line):
+                end = rows[i + 1][0] - 1 if i + 1 < len(rows) else ""
+                blob = get(session, f"{GEFS}/{key}", headers={"Range": f"bytes={off}-{end}"}).content
+                Path("dust.grib2").write_bytes(blob)
+                with open("dust.grib2", "rb") as f:
+                    g = ec.codes_grib_new_from_file(f)
+                    for icao, (_, lat, lon, _) in POINTS.items():
+                        v = ec.codes_grib_find_nearest(g, lat, lon)[0].value
+                        out[name][icao] = v * 1e9 if name == "dust" else v  # kg/m3 -> µg/m3
+                    ec.codes_release(g)
+                break
     return out
 
 
@@ -163,7 +201,7 @@ def evaluate(pred, obs_rows, t, kind):
     inside = [raw for ts, raw in obs_rows if lo <= ts <= hi]
     if not inside:
         return None, ""
-    hit = [raw for raw in inside if flags(raw)[kind]]
+    hit = [raw for raw in inside if flags(raw)["dust" if kind.startswith("dust") else kind]]
     return bool(hit), (hit or inside)[0]
 
 
@@ -185,9 +223,22 @@ def run():
             except (requests.RequestException, ValueError, KeyError) as e:
                 notes.append(f"فشل {t:%Y-%m-%d %HZ}: {e.__class__.__name__}")
                 continue
+            dcycle = (t - timedelta(hours=12)).replace(hour=((t - timedelta(hours=12)).hour // 12) * 12)
+            dlead = int((t - dcycle).total_seconds() // 3600)
+            try:
+                dust = get_dust(session, dcycle, dlead)
+            except (requests.RequestException, ValueError, KeyError, ec.CodesInternalError) as e:
+                dust = None
+                notes.append(f"فشل غبار {t:%Y-%m-%d %HZ}: {e.__class__.__name__}")
+            if dust is None:
+                notes.append(f"لا ملف غبار: {dcycle:%Y-%m-%d %HZ} f{dlead:03d}")
             for icao, (name, _, _, sector) in POINTS.items():
                 try:
                     pr = predict(points[icao], sector, t)
+                    if dust:
+                        pr["dust"], pr["dustaod"] = dust["dust"].get(icao), dust["dustaod"].get(icao)
+                    else:
+                        pr["dust"] = pr["dustaod"] = None
                 except KeyError as e:
                     notes.append(f"حقل ناقص {e} في {name}")
                     continue
