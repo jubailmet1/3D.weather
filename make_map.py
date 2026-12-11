@@ -47,6 +47,7 @@ def levels(results):
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
+    storm_log = {}
     for valid in times:
         hour = int((datetime.fromisoformat(valid) - cycle).total_seconds() // 3600)
         fetch(cycle, hour)
@@ -173,7 +174,9 @@ def storm_fields():
     with open("gfs.grib2", "rb") as f:
         while (g := ec.codes_grib_new_from_file(f)) is not None:
             name = ec.codes_get(g, "shortName")
-            if name in ("tp", "cape", "cin", "pwat"):
+            if name == "cape" and ec.codes_get(g, "typeOfLevel") != "surface":
+                name = "mucape"  # CAPE لأكثر طرد هوائي عدم استقرارا في أدنى 255 مب
+            if name in ("tp", "cape", "mucape", "cin", "pwat"):
                 out[name, str(ec.codes_get(g, "stepRange")) if name == "tp" else ""] = {
                     (round(float(a), 2), round(float(o), 2)): float(v)
                     for a, o, v in zip(ec.codes_get_array(g, "latitudes"),
@@ -192,9 +195,13 @@ def rain_3h(sf):
     return None
 
 
-def thunder_index(cape, cin, pwat):
-    """مؤشر رعد 0-100: طاقة الحمل (CAPE) مخفضة بالكبح (CIN) ومقيدة بالرطوبة المتاحة."""
-    return 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
+def thunder_index(cape, cin, pwat, mucape=None):
+    """مؤشر رعد 0-100: طاقة الحمل (CAPE) مخفضة بالكبح (CIN) ومقيدة بالرطوبة المتاحة.
+    الحمل المرتفع (مصدره فوق السطح) لا يكبحه CIN السطح، فنأخذ الأكبر من الحالتين."""
+    wet = min(1, max(0, pwat) / 25)
+    surface = min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200))
+    elevated = min(1, max(0, mucape or 0) / 2000)
+    return 100 * max(surface, elevated) * wet
 
 
 def grid(results, ground, dpm=None):
@@ -209,7 +216,6 @@ def grid(results, ground, dpm=None):
     times = sorted({r["valid_utc"] for r in results})
     cycle = datetime.fromisoformat(times[0])
     out = {}
-    storm_log = {}
     for valid in times:
         when = datetime.fromisoformat(valid)
         fetch(cycle, int((when - cycle).total_seconds() // 3600))
@@ -235,13 +241,15 @@ def grid(results, ground, dpm=None):
                 rad_field[lat, lon], adv_field[lat, lon] = rad, adv
         sf = storm_fields()
         rain, cape, cin, pwat = rain_3h(sf), sf.get(("cape", "")), sf.get(("cin", "")), sf.get(("pwat", ""))
+        mucape = sf.get(("mucape", ""))
         rain_field, thunder_field = {}, {}
         for lat in ground["y"]:
             for lon in ground["x"]:
                 if rain:
                     rain_field[lat, lon] = rain.get((lat, lon), 0)
                 if cape and cin and pwat:
-                    thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon])
+                    thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon],
+                                                                mucape[lat, lon] if mucape else None)
         storm_log[valid] = {}
         for city, (clat, clon, _) in CITIES.items():  # قيم المطر والرعد عند المدن للتسجيل والتحقق لاحقا
             k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
