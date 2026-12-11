@@ -26,7 +26,7 @@ def fetch(cycle, hour):
     for v in ("TMP", "DPT", "RH", "UGRD", "VGRD", "LCDC", "APCP", "CAPE", "CIN", "PWAT"):
         params["var_" + v] = "on"
     for lev in ("2_m_above_ground", "10_m_above_ground", "surface",
-                "925_mb", "low_cloud_layer",
+                "925_mb", "low_cloud_layer", "255-0_mb_above_ground",
                 "850_mb", "700_mb", "500_mb", "300_mb", "200_mb",
                 "entire_atmosphere_(considered_as_a_single_layer)"):
         params["lev_" + lev] = "on"
