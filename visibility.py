@@ -1,10 +1,11 @@
 """طريقة محطة مطار الجبيل (تقدير الرؤية من الانطفاء الضوئي ثم تصنيف الظاهرة)
-مطبقة على كل المدن، بتوقعات GFS لكل ثلاث ساعات وجسيمات CAMS."""
+مطبقة على كل المدن، بتوقعات GFS لكل ثلاث ساعات وجسيمات GEFS-Aerosols."""
 import json, math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import requests
 from download import CITIES
+from gefs_dust import city_series
 
 AQ = "https://air-quality-api.open-meteo.com/v1/air-quality"
 # (المسافة للبحر بالأمتار، معامل الصناعة). المسافة محسوبة من موقع مطار المرصد على خط الساحل
@@ -13,7 +14,6 @@ AQ = "https://air-quality-api.open-meteo.com/v1/air-quality"
 # معامل الصناعة 1.2 للمدن الصناعية فقط (لرياح 270°-90° كما في الجبيل).
 CFG = {"الجبيل": (5000, 1.2), "الدمام": (2000, 1.2), "الدوحة": (800, 1.0),
        "جدة": (2500, 1.0), "الأحساء": (81000, 1.0)}
-GEFS = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gefs_chem_0p25.pl"
 KSA = timezone(timedelta(hours=3))
 
 
@@ -81,74 +81,53 @@ def air_quality(lat, lon):
     return {t: {k: h[k][i] for k in h if k != "time"} for i, t in enumerate(h["time"])}
 
 
-def gefs_series(results):
-    """مصدر بديل: GEFS-Aerosols من NOAA بصيغة GRIB2 (تجريبي، لم يُختبر حيا)."""
-    import time
-    import eccodes as ec
-    times = sorted({r["valid_utc"] for r in results})
-    cycle = datetime.fromisoformat(times[0])
-    out = {c: {} for c in CITIES}
-    seen = set()
-    for valid in times:
-        when = datetime.fromisoformat(valid)
-        hour = int((when - cycle).total_seconds() // 3600)
-        time.sleep(10)
-        r = requests.get(GEFS, params={
-            "dir": f"/gefs.{cycle:%Y%m%d}/{cycle:%H}/chem/pgrb2ap25",
-            "file": f"gefs.chem.t{cycle:%H}z.a2d_0p25.f{hour:03d}.grib2",
-            "all_var": "on", "all_lev": "on", "subregion": "",
-            "leftlon": 32, "rightlon": 62, "toplat": 35, "bottomlat": 10}, timeout=120)
-        r.raise_for_status()
-        if not r.content.startswith(b"GRIB"):
-            raise ValueError("ليس GRIB")
-        Path("aerosols.grib2").write_bytes(r.content)
-        vals = {c: {} for c in CITIES}
-        with open("aerosols.grib2", "rb") as f:
-            while (g := ec.codes_grib_new_from_file(f)) is not None:
-                name = ec.codes_get(g, "shortName")
-                seen.add(name)
-                for city, (lat, lon, _) in CITIES.items():
-                    vals[city][name] = ec.codes_grib_find_nearest(g, lat, lon)[0].value
-                ec.codes_release(g)
-        for city, v in vals.items():
-            if "pmtf" in v and "pmtc" in v:
-                out[city][when.strftime("%Y-%m-%dT%H:00")] = {
-                    "pm10": v["pmtc"], "pm2_5": v["pmtf"], "dust": None,
-                    "nitrogen_dioxide": None, "sulphur_dioxide": None, "ozone": None}
-    print("متغيرات GEFS-Aerosols الموجودة:", sorted(seen))
-    return out
-
-
 def build(results):
-    out, notes, backup = {}, [], None
+    """المصدر الأساسي GEFS-Aerosols (نفس مصدر خريطة الغبار)؛ وCAMS للمقارنة، وهو الاحتياط إن تعذر GEFS."""
+    out, notes = {}, []
+    times = sorted({datetime.fromisoformat(r["valid_utc"]) for r in results})
+    try:
+        gefs = city_series(times, {c: (lat, lon) for c, (lat, lon, _) in CITIES.items()})
+        if not any(gefs.values()):
+            raise ValueError("لا بيانات")
+        notes.append("المصدر الأساسي: GEFS-Aerosols")
+    except Exception as e:
+        gefs = {}
+        notes.append(f"تعذر GEFS ({e.__class__.__name__})")
     for city, (lat, lon, _) in CITIES.items():
         try:
-            aq = air_quality(lat, lon)
+            cams = air_quality(lat, lon)
         except (requests.RequestException, KeyError, ValueError) as e:
+            cams = {}
             notes.append(f"{city}: تعذر CAMS ({e.__class__.__name__})")
-            try:
-                backup = backup or gefs_series(results)
-                aq = backup[city]
-                notes.append(f"{city}: المصدر البديل GEFS-Aerosols")
-            except Exception as e2:  # أي فشل: لا نخمّن، نترك المدينة بلا نتيجة
-                notes.append(f"{city}: تعذر البديل ({e2.__class__.__name__})")
-                continue
+        main_aq = gefs.get(city) or cams
+        if not main_aq:
+            continue
         sea_m, industrial = CFG[city]
         rows = []
         for r in (x for x in results if x["city"] == city):
             v, when = r["values"], datetime.fromisoformat(r["valid_utc"])
-            q = aq.get(when.strftime("%Y-%m-%dT%H:00"))
+            hk = when.strftime("%Y-%m-%dT%H:00")
+            q = main_aq.get(hk)
             if not q or None in (q["pm10"], q["pm2_5"]) or v.get("temp") is None or v.get("rh") is None:
                 continue
             kn = v["wind"] * 1.94384
-            pm10 = q["pm10"]  # يشمل الغبار أصلا؛ لا نضيف dust حتى لا يتكرر
-            args = (v["temp"], v["rh"], kn, v["dir"], when.astimezone(KSA).hour, q["pm2_5"], pm10,
-                    q["nitrogen_dioxide"] or 10, q["sulphur_dioxide"] or 5, q["ozone"] or 60, 2, sea_m, industrial)
-            vis = visibility_km(*args)
-            code, ar = wmo(vis, v["rh"], v["temp"], q["pm2_5"], pm10, kn)
-            rows.append({"valid": when.isoformat(), "t": when.astimezone(KSA).strftime("%d/%m %H:%M"), "vis": round(vis, 1), "code": code,
-                         "ar": ar, "dust": None if q.get("dust") is None else round(q["dust"]), "pm10": round(pm10), "pm25": round(q["pm2_5"]),
-                         "rh": round(v["rh"]), "kn": round(kn), "spread": v["spread"]})
+
+            def run(qq):
+                a = (v["temp"], v["rh"], kn, v["dir"], when.astimezone(KSA).hour, qq["pm2_5"], qq["pm10"],
+                     qq.get("nitrogen_dioxide") or 10, qq.get("sulphur_dioxide") or 5, qq.get("ozone") or 60,
+                     2, sea_m, industrial)
+                vs = visibility_km(*a)
+                return vs, wmo(vs, v["rh"], v["temp"], qq["pm2_5"], qq["pm10"], kn)
+            vis, (code, ar) = run(q)
+            row = {"valid": when.isoformat(), "t": when.astimezone(KSA).strftime("%d/%m %H:%M"), "vis": round(vis, 1),
+                   "code": code, "ar": ar, "dust": None if q.get("dust") is None else round(q["dust"]),
+                   "pm10": round(q["pm10"]), "pm25": round(q["pm2_5"]),
+                   "rh": round(v["rh"]), "kn": round(kn), "spread": v["spread"]}
+            c = cams.get(hk) if main_aq is not cams else None
+            if c and None not in (c["pm10"], c["pm2_5"]):
+                vc, (cc, _) = run(c)
+                row.update({"vis_c": round(vc, 1), "code_c": cc})
+            rows.append(row)
         out[city] = rows
     return out, notes
 
@@ -159,13 +138,13 @@ PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}td,th{border:1px solid #456;padding:4px}
 .FG{background:#7a1f5a}.BR{background:#4d3a73}.BLDU,.DU{background:#7a5a1f}.FU,.HZ{background:#2f3b46}</style></head><body>
 <a href="index.html">العودة للخريطة</a><h3>الرؤية المتوقعة والظاهرة (طريقة محطة الجبيل)</h3>
-<p style="font-size:13px">تقدير الرؤية من الانطفاء الضوئي (جسيمات CAMS + رطوبة ورياح GFS) ثم تصنيف الظاهرة بعتبات المحطة.
+<p style="font-size:13px">تقدير الرؤية من الانطفاء الضوئي (جسيمات GEFS-Aerosols + رطوبة ورياح GFS) ثم تصنيف الظاهرة بعتبات المحطة.
 تقدير غير معاير، ولا يستخدم لقرارات السلامة. NOTES</p>
 <select id="c"></select><table id="t"></table>
 <script>const D=__DATA__,$=id=>document.getElementById(id);
 Object.keys(D).forEach(n=>$("c").add(new Option(n,n)));
 function draw(){const worst=D[$("c").value].reduce((a,b)=>b.vis<a.vis?b:a,{vis:99});
-$("t").innerHTML="<tr><th>الوقت</th><th>الرؤية كم</th><th>الظاهرة</th><th>PM10</th><th>غبار CAMS</th><th>PM2.5</th><th>رطوبة</th><th>رياح kt</th></tr>"+
+$("t").innerHTML="<tr><th>الوقت</th><th>الرؤية كم</th><th>الظاهرة</th><th>PM10</th><th>غبار PM10</th><th>PM2.5</th><th>رطوبة</th><th>رياح kt</th></tr>"+
 D[$("c").value].map(r=>"<tr class='"+r.code+"'><td>"+r.t+"</td><td>"+r.vis+"</td><td>"+r.ar+" "+r.code+"</td><td>"+r.pm10+"</td><td>"+(r.dust??"-")+"</td><td>"+r.pm25+"</td><td>"+r.rh+"%</td><td>"+r.kn+"</td></tr>").join("");}
 $("c").onchange=draw;draw();</script></body></html>"""
 
@@ -180,7 +159,7 @@ def save_phen(data, results):
             lead = (datetime.fromisoformat(r["valid"]) - cycle).total_seconds() / 3600
             if 12 <= lead <= 24:
                 log.setdefault("phen", {}).setdefault(f"{city}|{r['valid']}", {
-                    k: r[k] for k in ("vis", "code", "pm10", "pm25", "rh", "kn", "spread")})
+                    k: r[k] for k in ("vis", "code", "pm10", "pm25", "rh", "kn", "spread", "vis_c", "code_c") if k in r})
     log_path.parent.mkdir(exist_ok=True)
     log_path.write_text(json.dumps(log, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
 
