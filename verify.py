@@ -55,7 +55,13 @@ def wx_flags(raw):
     return rain, ts
 
 
-RAIN_T, TS_T = (0.5, 1.0, 2.0), (20, 40, 60)
+RAIN_T, TS_T, DUST_T = (0.5, 1.0, 2.0), (20, 40, 60), (60, 100, 150, 200, 300)
+DUSTWX = re.compile(r"(BL|DR)?(DU|SA)|DS|SS")
+
+
+def dust_flag(raw):
+    body = re.split(r" (?:TEMPO|BECMG|NOSIG|RMK)", raw)[0]
+    return any(DUSTWX.fullmatch(t.lstrip("+-")) for t in body.split() if not t.startswith("VC"))
 
 
 def storm_report(log, now):
@@ -70,7 +76,9 @@ def storm_report(log, now):
         obs = [(int(k.split("|")[1]), o["raw"]) for k, o in log["obs"].items() if k.split("|")[0] == st]
         rn = [wx_flags(r)[0] for ts_, r in obs if t.timestamp() - 10800 <= ts_ <= t.timestamp()]
         th = [wx_flags(r)[1] for ts_, r in obs if abs(ts_ - t.timestamp()) <= 5400]
-        rows.append((d.get("rain"), any(rn) if rn else None, d.get("ts"), any(th) if th else None))
+        du = [dust_flag(r) for ts_, r in obs if abs(ts_ - t.timestamp()) <= 5400]
+        rows.append((d.get("rain"), any(rn) if rn else None, d.get("ts"), any(th) if th else None,
+                     d.get("dust"), any(du) if du else None))
     def table(idx, vals, label):
         out = f"<tr><th>{label}</th><th>إصابة</th><th>إنذار كاذب</th><th>فاتنا</th><th>نفي صحيح</th></tr>"
         for th_ in vals:
@@ -83,9 +91,12 @@ def storm_report(log, now):
         return out
     n = sum(1 for r in rows if r[0] is not None and r[1] is not None)
     m = sum(1 for r in rows if r[2] is not None and r[3] is not None)
+    k = sum(1 for r in rows if r[4] is not None and r[5] is not None)
     return (f"<h3>المطر والرعد: التوقع مقابل METAR (تسجيل حي)</h3><p>مقارنات المطر: {n}، الرعد: {m}. "
             f"الحوادث نادرة فالعدد القليل لا يكفي للحكم.</p>"
-            f"<table>{table(0, RAIN_T, 'عتبة المطر (مم/3س)')}</table><table>{table(2, TS_T, 'عتبة مؤشر الرعد')}</table>")
+            f"<table>{table(0, RAIN_T, 'عتبة المطر (مم/3س)')}</table><table>{table(2, TS_T, 'عتبة مؤشر الرعد')}</table>"
+            f"<h3>الغبار (GEFS PM10 µg/m³) مقابل METAR: DU وSA وDS وSS</h3><p>مقارنات الغبار: {k}.</p>"
+            f"<table>{table(4, DUST_T, 'عتبة الغبار µg/m³')}</table>")
 
 
 def save_metars(log):
