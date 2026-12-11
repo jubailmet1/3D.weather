@@ -151,7 +151,8 @@ def predict(p, sector, when):
                  and int(k[1].split("-")[1]) - int(k[1].split("-")[0]) == 3), None)
     thunder = None
     if all(("sn", k) in p for k in ("cape", "cin", "pwat")):
-        thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"], p.get(("sn", "mucape")))
+        thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"], None,
+                                p.get(("aux", "r", 700)), p.get(("aux", "w", 700)))
     return {"fog": max(x["score"] for x in s.values()), "rain": rain, "ts": thunder}
 
 
