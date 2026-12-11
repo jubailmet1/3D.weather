@@ -176,7 +176,9 @@ def storm_fields():
             name = ec.codes_get(g, "shortName")
             if name == "cape" and ec.codes_get(g, "typeOfLevel") != "surface":
                 name = "mucape"  # CAPE لأكثر طرد هوائي عدم استقرارا في أدنى 255 مب
-            if name in ("tp", "cape", "mucape", "cin", "pwat"):
+            if ec.codes_get(g, "typeOfLevel") == "isobaricInhPa" and ec.codes_get(g, "level") == 700 and name in ("r", "w"):
+                name = "rh700" if name == "r" else "w700"  # رطوبة وحركة رأسية عند 700 hPa للرعد الديناميكي
+            if name in ("tp", "cape", "mucape", "cin", "pwat", "rh700", "w700"):
                 out[name, str(ec.codes_get(g, "stepRange")) if name == "tp" else ""] = {
                     (round(float(a), 2), round(float(o), 2)): float(v)
                     for a, o, v in zip(ec.codes_get_array(g, "latitudes"),
@@ -195,10 +197,17 @@ def rain_3h(sf):
     return None
 
 
-def thunder_index(cape, cin, pwat, mucape=None):
-    """مؤشر رعد 0-100: طاقة الحمل (CAPE) مخفضة بالكبح (CIN) ومقيدة بالرطوبة المتاحة.
-    mucape يُهمل عمدا: اختبرناه على أحداث ماضية فزاد الإنذارات الكاذبة 4 أضعاف دون كشف الرعد الشمالي."""
-    return 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
+def thunder_index(cape, cin, pwat, mucape=None, rh700=None, w700=None):
+    """مؤشر رعد 0-100 هو الأكبر من مركبتين:
+    1) حمل حراري: CAPE مخفضا بالكبح CIN ومقيدا بالرطوبة المتاحة (يكشف رعد الساحل والصيف).
+    2) ديناميكي: رطوبة 700 hPa × حركة صاعدة عندها (يكشف رعد المنخفضات العلوية في الشمال حيث CAPE صفر).
+    mucape يُهمل عمدا: اختبرناه فزاد الإنذارات الكاذبة 4 أضعاف دون كشف الرعد الشمالي.
+    المركبة الثانية مضبوطة على 15 يوم-محطة ضمن عينة صغيرة، فتُعامل كإشارة أولية لا كمعايرة نهائية."""
+    conv = 100 * min(1, max(0, cape) / 2000) * (1 - min(1, abs(cin) / 200)) * min(1, max(0, pwat) / 25)
+    if rh700 is None or w700 is None:
+        return conv
+    dyn = 100 * min(1, max(0, (rh700 - 40) / 40)) * min(1, max(0, -w700 / 0.4))
+    return max(conv, dyn)
 
 
 def grid(results, ground, dpm=None):
@@ -239,15 +248,16 @@ def grid(results, ground, dpm=None):
                 rad_field[lat, lon], adv_field[lat, lon] = rad, adv
         sf = storm_fields()
         rain, cape, cin, pwat = rain_3h(sf), sf.get(("cape", "")), sf.get(("cin", "")), sf.get(("pwat", ""))
-        mucape = sf.get(("mucape", ""))
+        rh700, w700 = sf.get(("rh700", "")), sf.get(("w700", ""))
         rain_field, thunder_field = {}, {}
         for lat in ground["y"]:
             for lon in ground["x"]:
                 if rain:
                     rain_field[lat, lon] = rain.get((lat, lon), 0)
                 if cape and cin and pwat:
-                    thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon],
-                                                                mucape[lat, lon] if mucape else None)
+                    thunder_field[lat, lon] = thunder_index(cape[lat, lon], cin[lat, lon], pwat[lat, lon], None,
+                                                            rh700[lat, lon] if rh700 else None,
+                                                            w700[lat, lon] if w700 else None)
         storm_log[valid] = {}
         for city, (clat, clon, _) in CITIES.items():  # قيم المطر والرعد عند المدن للتسجيل والتحقق لاحقا
             k = (min(ground["y"], key=lambda a: abs(a - clat)), min(ground["x"], key=lambda o: abs(o - clon)))
