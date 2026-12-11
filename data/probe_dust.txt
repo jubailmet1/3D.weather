@@ -1,0 +1,510 @@
+===== 2026-12-09 =====
+20261209: مجلدات chem = ['gefs.20261209/00/chem/pgrb2ap25/', 'gefs.20261209/00/chem/pgrb2ap5/']
+   gefs.20261209/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20261209/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20261209/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:1054176:d=2026120900:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2379487:d=2026120900:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3545650:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4593417:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5627793:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6659927:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6988803:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:7312943:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:8302370:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:9291797:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:10070528:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10849259:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11669401:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:12612401:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:13327623:d=2026120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:14193438:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:15217875:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:16214390:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:17144983:d=2026120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:18045855:d=2026120900:PMTF:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      22:18153758:d=2026120900:PMTC:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <1e-05:
+      23:18237331:d=2026120900:PMTF:surface:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      24:18961763:d=2026120900:PMTC:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      25:19434584:d=2026120900:PMTF:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      26:19951838:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      27:20611831:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      28:21350079:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      29:21688240:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      30:22678658:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2.36e-08:
+      31:23322576:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <4.24e-08:
+      32:23971174:d=2026120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 15554381 بايت
+   unknown | unknown | {'الرياض': 0.1183, 'الجبيل': 0.1872, 'جدة': 0.1912, 'القصيم': 0.086, 'الكويت': 0.0838, 'الدمام': 0.302}
+   unknown | unknown | {'الرياض': 0.1058, 'الجبيل': 0.1742, 'جدة': 0.1611, 'القصيم': 0.0739, 'الكويت': 0.071, 'الدمام': 0.2916}
+   unknown | unknown | {'الرياض': 0.0879, 'الجبيل': 0.1472, 'جدة': 0.1182, 'القصيم': 0.0555, 'الكويت': 0.0541, 'الدمام': 0.2612}
+   unknown | unknown | {'الرياض': 0.0796, 'الجبيل': 0.1397, 'جدة': 0.1132, 'القصيم': 0.052, 'الكويت': 0.0485, 'الدمام': 0.2425}
+   unknown | unknown | {'الرياض': 0.0486, 'الجبيل': 0.0478, 'جدة': 0.0028, 'القصيم': 0.0102, 'الكويت': 0.0181, 'الدمام': 0.1604}
+   unknown | unknown | {'الرياض': 0.0447, 'الجبيل': 0.044, 'جدة': 0.0026, 'القصيم': 0.0094, 'الكويت': 0.0166, 'الدمام': 0.1464}
+   unknown | unknown | {'الرياض': 0.0055, 'الجبيل': 0.0356, 'جدة': 0.0247, 'القصيم': 0.0079, 'الكويت': 0.0041, 'الدمام': 0.0294}
+   unknown | unknown | {'الرياض': 0.0055, 'الجبيل': 0.0356, 'جدة': 0.0247, 'القصيم': 0.0079, 'الكويت': 0.0041, 'الدمام': 0.0294}
+   unknown | unknown | {'الرياض': 0.0234, 'الجبيل': 0.0561, 'جدة': 0.0655, 'القصيم': 0.0316, 'الكويت': 0.0244, 'الدمام': 0.0619}
+   unknown | unknown | {'الرياض': 0.0234, 'الجبيل': 0.0561, 'جدة': 0.0655, 'القصيم': 0.0316, 'الكويت': 0.0244, 'الدمام': 0.0619}
+   unknown | unknown | {'الرياض': 0.0048, 'الجبيل': 0.0031, 'جدة': 0.0187, 'القصيم': 0.0024, 'الكويت': 0.0025, 'الدمام': 0.0037}
+   unknown | unknown | {'الرياض': 0.0047, 'الجبيل': 0.003, 'جدة': 0.0185, 'القصيم': 0.0023, 'الكويت': 0.0024, 'الدمام': 0.0036}
+   unknown | unknown | {'الرياض': 0.0056, 'الجبيل': 0.0046, 'جدة': 0.0065, 'القصيم': 0.0035, 'الكويت': 0.0049, 'الدمام': 0.0058}
+   unknown | unknown | {'الرياض': 0.0012, 'الجبيل': 0.001, 'جدة': 0.0018, 'القصيم': 0.0007, 'الكويت': 0.001, 'الدمام': 0.0013}
+   unknown | unknown | {'الرياض': 0.0805, 'الجبيل': 0.1343, 'جدة': 0.0992, 'القصيم': 0.0474, 'الكويت': 0.047, 'الدمام': 0.2468}
+   unknown | unknown | {'الرياض': 0.07, 'الجبيل': 0.1146, 'جدة': 0.0705, 'القصيم': 0.0354, 'الكويت': 0.0369, 'الدمام': 0.2258}
+   unknown | unknown | {'الرياض': 0.0428, 'الجبيل': 0.0762, 'جدة': 0.0361, 'القصيم': 0.0184, 'الكويت': 0.0206, 'الدمام': 0.1537}
+   unknown | unknown | {'الرياض': 0.0122, 'الجبيل': 0.0235, 'جدة': 0.0096, 'القصيم': 0.0047, 'الكويت': 0.0069, 'الدمام': 0.0533}
+===== 2025-12-09 =====
+20251209: مجلدات chem = ['gefs.20251209/00/chem/pgrb2ap25/', 'gefs.20251209/00/chem/pgrb2ap5/']
+   gefs.20251209/00/chem/pgrb2ap25/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20251209/00/chem/pgrb2ap5/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20251209/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:925985:d=2025120900:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2216878:d=2025120900:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3393774:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4313663:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5342472:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6368405:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6846193:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:7317944:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:8335457:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:9352970:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:10133166:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10913362:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11736428:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:12555485:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:13271474:d=2025120900:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:14143835:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:15162933:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:16155386:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:17203202:d=2025120900:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:18219570:d=2025120900:PMTF:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      22:18497205:d=2025120900:PMTC:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <1e-05:
+      23:18740625:d=2025120900:PMTF:surface:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      24:19820641:d=2025120900:PMTC:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      25:20417799:d=2025120900:PMTF:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      26:21029282:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      27:21696858:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      28:22449808:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      29:22940532:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      30:24034119:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2.36e-08:
+      31:24673436:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <4.24e-08:
+      32:25221180:d=2025120900:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 15751781 بايت
+   unknown | unknown | {'الرياض': 0.2444, 'الجبيل': 0.6395, 'جدة': 0.6967, 'القصيم': 0.5614, 'الكويت': 0.8493, 'الدمام': 0.593}
+   unknown | unknown | {'الرياض': 0.2014, 'الجبيل': 0.5576, 'جدة': 0.6477, 'القصيم': 0.5381, 'الكويت': 0.7637, 'الدمام': 0.5136}
+   unknown | unknown | {'الرياض': 0.1429, 'الجبيل': 0.4076, 'جدة': 0.5335, 'القصيم': 0.4835, 'الكويت': 0.5768, 'الدمام': 0.3755}
+   unknown | unknown | {'الرياض': 0.1325, 'الجبيل': 0.3869, 'جدة': 0.5196, 'القصيم': 0.4456, 'الكويت': 0.5547, 'الدمام': 0.3541}
+   unknown | unknown | {'الرياض': 0.0281, 'الجبيل': 0.0341, 'جدة': 0.0324, 'القصيم': 0.3407, 'الكويت': 0.0542, 'الدمام': 0.053}
+   unknown | unknown | {'الرياض': 0.0261, 'الجبيل': 0.0317, 'جدة': 0.0304, 'القصيم': 0.3113, 'الكويت': 0.0502, 'الدمام': 0.0489}
+   unknown | unknown | {'الرياض': 0.0039, 'الجبيل': 0.0162, 'جدة': 0.1359, 'القصيم': 0.0149, 'الكويت': 0.0233, 'الدمام': 0.0115}
+   unknown | unknown | {'الرياض': 0.0039, 'الجبيل': 0.0162, 'جدة': 0.1359, 'القصيم': 0.0149, 'الكويت': 0.0233, 'الدمام': 0.0115}
+   unknown | unknown | {'الرياض': 0.09, 'الجبيل': 0.3118, 'جدة': 0.3158, 'القصيم': 0.094, 'الكويت': 0.4382, 'الدمام': 0.2699}
+   unknown | unknown | {'الرياض': 0.09, 'الجبيل': 0.3118, 'جدة': 0.3158, 'القصيم': 0.094, 'الكويت': 0.4382, 'الدمام': 0.2699}
+   unknown | unknown | {'الرياض': 0.0105, 'الجبيل': 0.0222, 'جدة': 0.0347, 'القصيم': 0.0231, 'الكويت': 0.037, 'الدمام': 0.0192}
+   unknown | unknown | {'الرياض': 0.0103, 'الجبيل': 0.0218, 'جدة': 0.0341, 'القصيم': 0.0228, 'الكويت': 0.0366, 'الدمام': 0.0189}
+   unknown | unknown | {'الرياض': 0.0104, 'الجبيل': 0.0233, 'جدة': 0.0146, 'القصيم': 0.0109, 'الكويت': 0.0242, 'الدمام': 0.0219}
+   unknown | unknown | {'الرياض': 0.0022, 'الجبيل': 0.0054, 'جدة': 0.0035, 'القصيم': 0.0028, 'الكويت': 0.0064, 'الدمام': 0.0049}
+   unknown | unknown | {'الرياض': 0.1181, 'الجبيل': 0.3358, 'جدة': 0.4698, 'القصيم': 0.4582, 'الكويت': 0.4818, 'الدمام': 0.3113}
+   unknown | unknown | {'الرياض': 0.0823, 'الجبيل': 0.2248, 'جدة': 0.3616, 'القصيم': 0.4213, 'الكويت': 0.3294, 'الدمام': 0.2139}
+   unknown | unknown | {'الرياض': 0.0321, 'الجبيل': 0.0741, 'جدة': 0.1982, 'القصيم': 0.2734, 'الكويت': 0.1107, 'الدمام': 0.0776}
+   unknown | unknown | {'الرياض': 0.0094, 'الجبيل': 0.0216, 'جدة': 0.0553, 'القصيم': 0.0941, 'الكويت': 0.0307, 'الدمام': 0.0243}
+===== 2025-05-04 =====
+20250504: مجلدات chem = ['gefs.20250504/00/chem/pgrb2ap25/', 'gefs.20250504/00/chem/pgrb2ap5/']
+   gefs.20250504/00/chem/pgrb2ap25/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20250504/00/chem/pgrb2ap5/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20250504/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:833852:d=2025050400:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2144579:d=2025050400:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3303844:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4127056:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5055832:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:5985632:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6292297:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:6592720:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:7716509:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:8840298:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9479011:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10117724:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11060245:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:11998272:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:12845602:d=2025050400:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:13688433:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:14607430:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:15503061:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:16326443:d=2025050400:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:17229629:d=2025050400:PMTF:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      22:17399053:d=2025050400:PMTC:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <1e-05:
+      23:17538537:d=2025050400:PMTF:surface:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      24:18604577:d=2025050400:PMTC:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      25:19081910:d=2025050400:PMTF:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      26:19601110:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      27:20181421:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      28:20799666:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      29:21095284:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      30:22181585:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2.36e-08:
+      31:22953818:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <4.24e-08:
+      32:23530305:d=2025050400:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 14759637 بايت
+   unknown | unknown | {'الرياض': 0.619, 'الجبيل': 0.6367, 'جدة': 0.3392, 'القصيم': 0.4494, 'الكويت': 0.6885, 'الدمام': 0.5949}
+   unknown | unknown | {'الرياض': 0.5767, 'الجبيل': 0.5323, 'جدة': 0.319, 'القصيم': 0.4122, 'الكويت': 0.5826, 'الدمام': 0.5038}
+   unknown | unknown | {'الرياض': 0.5037, 'الجبيل': 0.4023, 'جدة': 0.284, 'القصيم': 0.3478, 'الكويت': 0.4466, 'الدمام': 0.3879}
+   unknown | unknown | {'الرياض': 0.4643, 'الجبيل': 0.3743, 'جدة': 0.2635, 'القصيم': 0.3241, 'الكويت': 0.4109, 'الدمام': 0.3602}
+   unknown | unknown | {'الرياض': 0.3536, 'الجبيل': 0.1488, 'جدة': 0.197, 'القصيم': 0.1974, 'الكويت': 0.2008, 'الدمام': 0.1488}
+   unknown | unknown | {'الرياض': 0.3266, 'الجبيل': 0.138, 'جدة': 0.1832, 'القصيم': 0.182, 'الكويت': 0.1855, 'الدمام': 0.138}
+   unknown | unknown | {'الرياض': 0.0085, 'الجبيل': 0.0098, 'جدة': 0.0216, 'القصيم': 0.0187, 'الكويت': 0.0082, 'الدمام': 0.01}
+   unknown | unknown | {'الرياض': 0.0085, 'الجبيل': 0.0098, 'جدة': 0.0216, 'القصيم': 0.0187, 'الكويت': 0.0082, 'الدمام': 0.01}
+   unknown | unknown | {'الرياض': 0.1054, 'الجبيل': 0.1888, 'جدة': 0.0444, 'القصيم': 0.1048, 'الكويت': 0.1883, 'الدمام': 0.1701}
+   unknown | unknown | {'الرياض': 0.1054, 'الجبيل': 0.1888, 'جدة': 0.0444, 'القصيم': 0.1048, 'الكويت': 0.1883, 'الدمام': 0.1701}
+   unknown | unknown | {'الرياض': 0.021, 'الجبيل': 0.0332, 'جدة': 0.013, 'القصيم': 0.0167, 'الكويت': 0.0244, 'الدمام': 0.0375}
+   unknown | unknown | {'الرياض': 0.0205, 'الجبيل': 0.0325, 'جدة': 0.0127, 'القصيم': 0.0163, 'الكويت': 0.0237, 'الدمام': 0.0369}
+   unknown | unknown | {'الرياض': 0.0151, 'الجبيل': 0.0218, 'جدة': 0.008, 'القصيم': 0.0101, 'الكويت': 0.025, 'الدمام': 0.0215}
+   unknown | unknown | {'الرياض': 0.0032, 'الجبيل': 0.0051, 'جدة': 0.0017, 'القصيم': 0.0022, 'الكويت': 0.0053, 'الدمام': 0.0053}
+   unknown | unknown | {'الرياض': 0.4726, 'الجبيل': 0.3481, 'جدة': 0.2694, 'القصيم': 0.3193, 'الكويت': 0.3913, 'الدمام': 0.3387}
+   unknown | unknown | {'الرياض': 0.4288, 'الجبيل': 0.2701, 'جدة': 0.2488, 'القصيم': 0.2781, 'الكويت': 0.3141, 'الدمام': 0.2666}
+   unknown | unknown | {'الرياض': 0.2608, 'الجبيل': 0.1294, 'جدة': 0.1555, 'القصيم': 0.1652, 'الكويت': 0.1637, 'الدمام': 0.1301}
+   unknown | unknown | {'الرياض': 0.0716, 'الجبيل': 0.036, 'جدة': 0.0347, 'القصيم': 0.0462, 'الكويت': 0.0486, 'الدمام': 0.0356}
+===== 2025-01-06 =====
+20250106: مجلدات chem = ['gefs.20250106/00/chem/pgrb2ap25/', 'gefs.20250106/00/chem/pgrb2ap5/']
+   gefs.20250106/00/chem/pgrb2ap25/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20250106/00/chem/pgrb2ap5/ -> 42 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20250106/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:922738:d=2025010600:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2247054:d=2025010600:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3410701:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4328276:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5229740:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6129032:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6429525:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:6724767:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:7744094:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:8763421:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9549532:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10335643:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11137667:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:11938773:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:12632614:d=2025010600:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:13482256:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:14374498:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:15243469:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:16173765:d=2025010600:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:17073934:d=2025010600:PMTF:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      22:17203266:d=2025010600:PMTC:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <1e-05:
+      23:17300800:d=2025010600:PMTF:surface:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      24:18382511:d=2025010600:PMTC:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      25:18853110:d=2025010600:PMTF:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      26:19366133:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      27:20022264:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      28:20720484:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      29:21069266:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      30:22173997:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2.36e-08:
+      31:22799516:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <4.24e-08:
+      32:23339430:d=2025010600:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 14585971 بايت
+   unknown | unknown | {'الرياض': 0.1418, 'الجبيل': 0.3335, 'جدة': 0.6821, 'القصيم': 0.4187, 'الكويت': 0.3069, 'الدمام': 0.2788}
+   unknown | unknown | {'الرياض': 0.1176, 'الجبيل': 0.272, 'جدة': 0.665, 'القصيم': 0.3996, 'الكويت': 0.2527, 'الدمام': 0.2265}
+   unknown | unknown | {'الرياض': 0.0888, 'الجبيل': 0.1915, 'جدة': 0.5876, 'القصيم': 0.3532, 'الكويت': 0.183, 'الدمام': 0.1627}
+   unknown | unknown | {'الرياض': 0.0803, 'الجبيل': 0.1755, 'جدة': 0.5757, 'القصيم': 0.3288, 'الكويت': 0.1678, 'الدمام': 0.1471}
+   unknown | unknown | {'الرياض': 0.0345, 'الجبيل': 0.0371, 'جدة': 0.1001, 'القصيم': 0.2368, 'الكويت': 0.0422, 'الدمام': 0.0469}
+   unknown | unknown | {'الرياض': 0.0322, 'الجبيل': 0.0344, 'جدة': 0.0933, 'القصيم': 0.2181, 'الكويت': 0.0392, 'الدمام': 0.0433}
+   unknown | unknown | {'الرياض': 0.0034, 'الجبيل': 0.0037, 'جدة': 0.1869, 'القصيم': 0.0152, 'الكويت': 0.0056, 'الدمام': 0.0027}
+   unknown | unknown | {'الرياض': 0.0034, 'الجبيل': 0.0037, 'جدة': 0.1869, 'القصيم': 0.0152, 'الكويت': 0.0056, 'الدمام': 0.0027}
+   unknown | unknown | {'الرياض': 0.0336, 'الجبيل': 0.1181, 'جدة': 0.2836, 'القصيم': 0.0869, 'الكويت': 0.1031, 'الدمام': 0.0835}
+   unknown | unknown | {'الرياض': 0.0336, 'الجبيل': 0.1181, 'جدة': 0.2836, 'القصيم': 0.0869, 'الكويت': 0.1031, 'الدمام': 0.0835}
+   unknown | unknown | {'الرياض': 0.0096, 'الجبيل': 0.0161, 'جدة': 0.0102, 'القصيم': 0.0073, 'الكويت': 0.0165, 'الدمام': 0.0147}
+   unknown | unknown | {'الرياض': 0.0094, 'الجبيل': 0.0157, 'جدة': 0.0101, 'القصيم': 0.0072, 'الكويت': 0.0162, 'الدمام': 0.0143}
+   unknown | unknown | {'الرياض': 0.0077, 'الجبيل': 0.0165, 'جدة': 0.0068, 'القصيم': 0.0069, 'الكويت': 0.0155, 'الدمام': 0.0148}
+   unknown | unknown | {'الرياض': 0.0017, 'الجبيل': 0.0036, 'جدة': 0.0019, 'القصيم': 0.0015, 'الكويت': 0.0036, 'الدمام': 0.0032}
+   unknown | unknown | {'الرياض': 0.0771, 'الجبيل': 0.1577, 'جدة': 0.5392, 'القصيم': 0.3321, 'الكويت': 0.1534, 'الدمام': 0.1366}
+   unknown | unknown | {'الرياض': 0.0608, 'الجبيل': 0.1093, 'جدة': 0.4525, 'القصيم': 0.3012, 'الكويت': 0.1104, 'الدمام': 0.1}
+   unknown | unknown | {'الرياض': 0.03, 'الجبيل': 0.0422, 'جدة': 0.2876, 'القصيم': 0.1875, 'الكويت': 0.0459, 'الدمام': 0.0448}
+   unknown | unknown | {'الرياض': 0.0069, 'الجبيل': 0.0133, 'جدة': 0.082, 'القصيم': 0.055, 'الكويت': 0.0131, 'الدمام': 0.0143}
+===== 2024-05-05 =====
+20240505: مجلدات chem = ['gefs.20240505/00/chem/pgrb2ap25/', 'gefs.20240505/00/chem/pgrb2ap5/']
+   gefs.20240505/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20240505/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20240505/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:951646:d=2024050500:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2257221:d=2024050500:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3416678:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4486510:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5535565:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6582563:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:7010472:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:7433931:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:8440428:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:9446925:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:10195734:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10944543:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11778530:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:12612135:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:13439351:d=2024050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:14297337:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:15336284:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:16349841:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:17403593:d=2024050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:18413897:d=2024050500:PMTF:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      22:18751805:d=2024050500:PMTC:surface:12 hour fcst:aerosol=Dust dry:aerosol_size <1e-05:
+      23:19031063:d=2024050500:PMTF:surface:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      24:20099655:d=2024050500:PMTC:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      25:20881538:d=2024050500:PMTF:surface:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      26:21612860:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <1e-05:
+      27:22398278:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total aerosol:aerosol_size <2.5e-06:
+      28:23154402:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust dry:aerosol_size <2.5e-06:
+      29:23593539:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea salt dry:aerosol_size <2.5e-06:
+      30:24681243:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Black carbon dry:aerosol_size <2.36e-08:
+      31:25428405:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate organic matter dry:aerosol_size <4.24e-08:
+      32:26006604:d=2024050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 15948865 بايت
+   unknown | unknown | {'الرياض': 0.6062, 'الجبيل': 0.4485, 'جدة': 0.2326, 'القصيم': 0.5981, 'الكويت': 0.5996, 'الدمام': 0.4938}
+   unknown | unknown | {'الرياض': 0.5509, 'الجبيل': 0.4, 'جدة': 0.2034, 'القصيم': 0.5611, 'الكويت': 0.5412, 'الدمام': 0.4327}
+   unknown | unknown | {'الرياض': 0.4485, 'الجبيل': 0.3321, 'جدة': 0.1667, 'القصيم': 0.4944, 'الكويت': 0.4548, 'الدمام': 0.3485}
+   unknown | unknown | {'الرياض': 0.4213, 'الجبيل': 0.3072, 'جدة': 0.1533, 'القصيم': 0.4554, 'الكويت': 0.4179, 'الدمام': 0.3222}
+   unknown | unknown | {'الرياض': 0.2208, 'الجبيل': 0.2086, 'جدة': 0.0787, 'القصيم': 0.3604, 'الكويت': 0.2899, 'الدمام': 0.1937}
+   unknown | unknown | {'الرياض': 0.2045, 'الجبيل': 0.1934, 'جدة': 0.0732, 'القصيم': 0.331, 'الكويت': 0.2685, 'الدمام': 0.1796}
+   unknown | unknown | {'الرياض': 0.0094, 'الجبيل': 0.0051, 'جدة': 0.0239, 'القصيم': 0.0066, 'الكويت': 0.0089, 'الدمام': 0.0062}
+   unknown | unknown | {'الرياض': 0.0094, 'الجبيل': 0.0051, 'جدة': 0.0239, 'القصيم': 0.0066, 'الكويت': 0.0089, 'الدمام': 0.0062}
+   unknown | unknown | {'الرياض': 0.1884, 'الجبيل': 0.0912, 'جدة': 0.0402, 'القصيم': 0.0998, 'الكويت': 0.117, 'الدمام': 0.1182}
+   unknown | unknown | {'الرياض': 0.1884, 'الجبيل': 0.0912, 'جدة': 0.0402, 'القصيم': 0.0998, 'الكويت': 0.117, 'الدمام': 0.1182}
+   unknown | unknown | {'الرياض': 0.0167, 'الجبيل': 0.0155, 'جدة': 0.0145, 'القصيم': 0.0159, 'الكويت': 0.0201, 'الدمام': 0.0154}
+   unknown | unknown | {'الرياض': 0.0162, 'الجبيل': 0.015, 'جدة': 0.014, 'القصيم': 0.0155, 'الكويت': 0.0195, 'الدمام': 0.015}
+   unknown | unknown | {'الرياض': 0.0133, 'الجبيل': 0.0117, 'جدة': 0.0094, 'القصيم': 0.0116, 'الكويت': 0.0189, 'الدمام': 0.015}
+   unknown | unknown | {'الرياض': 0.0028, 'الجبيل': 0.0025, 'جدة': 0.002, 'القصيم': 0.0025, 'الكويت': 0.004, 'الدمام': 0.0032}
+   unknown | unknown | {'الرياض': 0.4022, 'الجبيل': 0.3045, 'جدة': 0.1518, 'القصيم': 0.4661, 'الكويت': 0.4193, 'الدمام': 0.314}
+   unknown | unknown | {'الرياض': 0.3336, 'الجبيل': 0.2663, 'جدة': 0.1311, 'القصيم': 0.4272, 'الكويت': 0.3698, 'الدمام': 0.2659}
+   unknown | unknown | {'الرياض': 0.1763, 'الجبيل': 0.1526, 'جدة': 0.0819, 'القصيم': 0.2697, 'الكويت': 0.2162, 'الدمام': 0.1463}
+   unknown | unknown | {'الرياض': 0.046, 'الجبيل': 0.0387, 'جدة': 0.0179, 'القصيم': 0.0853, 'الكويت': 0.0559, 'الدمام': 0.0377}
+===== 2023-05-05 =====
+20230505: مجلدات chem = ['gefs.20230505/00/chem/pgrb2ap25/', 'gefs.20230505/00/chem/pgrb2ap5/']
+   gefs.20230505/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20230505/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20230505/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 32 رسالة. المتغيرات (أول 40):
+      1:0:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:835034:d=2023050500:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2142439:d=2023050500:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3271044:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4097069:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5033134:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:5963272:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6305834:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:6643023:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:7777268:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:8911513:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9553681:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10195849:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:10758703:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:11321336:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:11841097:d=2023050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:12440708:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:13364186:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:14264593:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:15216219:d=2023050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:16129590:d=2023050500:PMTF:surface:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      22:16295286:d=2023050500:PMTC:surface:12 hour fcst:aerosol=Dust Dry:aerosol_size <1e-05:
+      23:16428581:d=2023050500:PMTF:surface:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      24:17496053:d=2023050500:PMTC:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      25:17969703:d=2023050500:PMTF:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      26:18401107:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      27:19084922:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      28:19707121:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      29:20098064:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      30:21191502:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2.36e-08:
+      31:21659825:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <4.24e-08:
+      32:22046205:d=2023050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 13693580 بايت
+   unknown | unknown | {'الرياض': 0.5969, 'الجبيل': 0.2278, 'جدة': 0.1803, 'القصيم': 0.579, 'الكويت': 0.119, 'الدمام': 0.4455}
+   unknown | unknown | {'الرياض': 0.5417, 'الجبيل': 0.2013, 'جدة': 0.1534, 'القصيم': 0.5391, 'الكويت': 0.103, 'الدمام': 0.4141}
+   unknown | unknown | {'الرياض': 0.458, 'الجبيل': 0.1672, 'جدة': 0.1206, 'القصيم': 0.4731, 'الكويت': 0.0848, 'الدمام': 0.3645}
+   unknown | unknown | {'الرياض': 0.4205, 'الجبيل': 0.1533, 'جدة': 0.1113, 'القصيم': 0.4361, 'الكويت': 0.0742, 'الدمام': 0.3351}
+   unknown | unknown | {'الرياض': 0.2981, 'الجبيل': 0.1045, 'جدة': 0.0558, 'القصيم': 0.3482, 'الكويت': 0.0538, 'الدمام': 0.2707}
+   unknown | unknown | {'الرياض': 0.2741, 'الجبيل': 0.0967, 'جدة': 0.0522, 'القصيم': 0.3197, 'الكويت': 0.0494, 'الدمام': 0.2487}
+   unknown | unknown | {'الرياض': 0.0089, 'الجبيل': 0.0058, 'جدة': 0.0082, 'القصيم': 0.0086, 'الكويت': 0.0011, 'الدمام': 0.0075}
+   unknown | unknown | {'الرياض': 0.0089, 'الجبيل': 0.0058, 'جدة': 0.0082, 'القصيم': 0.0086, 'الكويت': 0.0011, 'الدمام': 0.0075}
+   unknown | unknown | {'الرياض': 0.1257, 'الجبيل': 0.0436, 'جدة': 0.0401, 'القصيم': 0.0987, 'الكويت': 0.0162, 'الدمام': 0.0708}
+   unknown | unknown | {'الرياض': 0.1257, 'الجبيل': 0.0436, 'جدة': 0.0401, 'القصيم': 0.0987, 'الكويت': 0.0162, 'الدمام': 0.0708}
+   unknown | unknown | {'الرياض': 0.0085, 'الجبيل': 0.0057, 'جدة': 0.0093, 'القصيم': 0.0072, 'الكويت': 0.0062, 'الدمام': 0.0062}
+   unknown | unknown | {'الرياض': 0.0083, 'الجبيل': 0.0056, 'جدة': 0.0091, 'القصيم': 0.007, 'الكويت': 0.006, 'الدمام': 0.006}
+   unknown | unknown | {'الرياض': 0.0169, 'الجبيل': 0.0075, 'جدة': 0.0073, 'القصيم': 0.0105, 'الكويت': 0.0074, 'الدمام': 0.0093}
+   unknown | unknown | {'الرياض': 0.0036, 'الجبيل': 0.0016, 'جدة': 0.0016, 'القصيم': 0.0022, 'الكويت': 0.0016, 'الدمام': 0.002}
+   unknown | unknown | {'الرياض': 0.4235, 'الجبيل': 0.1537, 'جدة': 0.1074, 'القصيم': 0.4462, 'الكويت': 0.0777, 'الدمام': 0.3445}
+   unknown | unknown | {'الرياض': 0.3762, 'الجبيل': 0.1353, 'جدة': 0.0889, 'القصيم': 0.4102, 'الكويت': 0.0685, 'الدمام': 0.3177}
+   unknown | unknown | {'الرياض': 0.2298, 'الجبيل': 0.0805, 'جدة': 0.0474, 'القصيم': 0.2633, 'الكويت': 0.0419, 'الدمام': 0.2035}
+   unknown | unknown | {'الرياض': 0.0713, 'الجبيل': 0.0214, 'جدة': 0.0092, 'القصيم': 0.0847, 'الكويت': 0.0136, 'الدمام': 0.0639}
+===== 2022-05-05 =====
+20220505: مجلدات chem = ['gefs.20220505/00/chem/pgrb2ap25/', 'gefs.20220505/00/chem/pgrb2ap5/']
+   gefs.20220505/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20220505/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20220505/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 31 رسالة. المتغيرات (أول 40):
+      1:0:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:871107:d=2022050500:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2232353:d=2022050500:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3430608:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4325853:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5318300:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6307775:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6646035:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:6975635:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:8001051:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:9026467:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9647633:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10268799:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:10977425:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:11685397:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:12267747:d=2022050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:13031219:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:14008476:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:14955045:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:15938199:d=2022050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:16872579:d=2022050500:PMTF:surface:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      22:17082538:d=2022050500:PMTF:surface:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      23:18108230:d=2022050500:PMTC:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      24:18806541:d=2022050500:PMTF:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      25:19311008:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      26:19946172:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      27:20672276:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      28:21018449:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      29:22144167:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2.36e-08:
+      30:22679054:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <4.24e-08:
+      31:23138775:d=2022050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 14313078 بايت
+   unknown | unknown | {'الرياض': 0.5987, 'الجبيل': 1.082, 'جدة': 0.5709, 'القصيم': 0.8639, 'الكويت': 1.0212, 'الدمام': 0.9964}
+   unknown | unknown | {'الرياض': 0.559, 'الجبيل': 1.0183, 'جدة': 0.5354, 'القصيم': 0.858, 'الكويت': 0.918, 'الدمام': 0.9434}
+   unknown | unknown | {'الرياض': 0.4952, 'الجبيل': 0.9121, 'جدة': 0.4811, 'القصيم': 0.8199, 'الكويت': 0.7835, 'الدمام': 0.847}
+   unknown | unknown | {'الرياض': 0.4509, 'الجبيل': 0.8296, 'جدة': 0.4435, 'القصيم': 0.7515, 'الكويت': 0.7011, 'الدمام': 0.771}
+   unknown | unknown | {'الرياض': 0.3518, 'الجبيل': 0.672, 'جدة': 0.3287, 'القصيم': 0.7341, 'الكويت': 0.531, 'الدمام': 0.6328}
+   unknown | unknown | {'الرياض': 0.3251, 'الجبيل': 0.6178, 'جدة': 0.3052, 'القصيم': 0.6797, 'الكويت': 0.4914, 'الدمام': 0.5816}
+   unknown | unknown | {'الرياض': 0.0092, 'الجبيل': 0.0176, 'جدة': 0.0548, 'القصيم': 0.0144, 'الكويت': 0.0134, 'الدمام': 0.0122}
+   unknown | unknown | {'الرياض': 0.0092, 'الجبيل': 0.0176, 'جدة': 0.0548, 'القصيم': 0.0144, 'الكويت': 0.0134, 'الدمام': 0.0122}
+   unknown | unknown | {'الرياض': 0.0756, 'الجبيل': 0.1237, 'جدة': 0.051, 'القصيم': 0.027, 'الكويت': 0.1301, 'الدمام': 0.1263}
+   unknown | unknown | {'الرياض': 0.0756, 'الجبيل': 0.1237, 'جدة': 0.051, 'القصيم': 0.027, 'الكويت': 0.1301, 'الدمام': 0.1263}
+   unknown | unknown | {'الرياض': 0.0367, 'الجبيل': 0.0631, 'جدة': 0.03, 'القصيم': 0.0276, 'الكويت': 0.0562, 'الدمام': 0.0449}
+   unknown | unknown | {'الرياض': 0.0358, 'الجبيل': 0.062, 'جدة': 0.0291, 'القصيم': 0.0269, 'الكويت': 0.0547, 'الدمام': 0.0439}
+   unknown | unknown | {'الرياض': 0.022, 'الجبيل': 0.0357, 'جدة': 0.0167, 'القصيم': 0.0168, 'الكويت': 0.0528, 'الدمام': 0.0309}
+   unknown | unknown | {'الرياض': 0.0051, 'الجبيل': 0.0086, 'جدة': 0.0036, 'القصيم': 0.0036, 'الكويت': 0.0114, 'الدمام': 0.0071}
+   unknown | unknown | {'الرياض': 0.4674, 'الجبيل': 0.8662, 'جدة': 0.4588, 'القصيم': 0.8044, 'الكويت': 0.7296, 'الدمام': 0.8051}
+   unknown | unknown | {'الرياض': 0.4277, 'الجبيل': 0.8018, 'جدة': 0.4284, 'القصيم': 0.7855, 'الكويت': 0.6563, 'الدمام': 0.7464}
+   unknown | unknown | {'الرياض': 0.2629, 'الجبيل': 0.5136, 'جدة': 0.2832, 'القصيم': 0.5163, 'الكويت': 0.3983, 'الدمام': 0.4785}
+   unknown | unknown | {'الرياض': 0.0672, 'الجبيل': 0.1527, 'جدة': 0.0618, 'القصيم': 0.1236, 'الكويت': 0.0991, 'الدمام': 0.144}
+===== 2021-05-05 =====
+20210505: مجلدات chem = ['gefs.20210505/00/chem/pgrb2ap25/', 'gefs.20210505/00/chem/pgrb2ap5/']
+   gefs.20210505/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20210505/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20210505/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 31 رسالة. المتغيرات (أول 40):
+      1:0:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:915665:d=2021050500:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2290865:d=2021050500:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3620810:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4649644:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5655524:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:6658461:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6989671:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:7314082:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:8318926:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:9323770:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9944880:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10565990:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:11402690:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:12238578:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:12822009:d=2021050500:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:13589881:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:14580382:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:15670761:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:16799456:d=2021050500:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:17876233:d=2021050500:PMTF:surface:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      22:18094810:d=2021050500:PMTF:surface:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      23:19122540:d=2021050500:PMTC:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      24:19929556:d=2021050500:PMTF:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      25:20627073:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      26:21492104:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      27:22334368:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      28:22672233:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      29:23692246:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2.36e-08:
+      30:24226412:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <4.24e-08:
+      31:24765754:d=2021050500:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 15171088 بايت
+   unknown | unknown | {'الرياض': 0.3383, 'الجبيل': 0.5462, 'جدة': 0.4885, 'القصيم': 0.4946, 'الكويت': 0.7, 'الدمام': 0.5937}
+   unknown | unknown | {'الرياض': 0.2703, 'الجبيل': 0.435, 'جدة': 0.4239, 'القصيم': 0.4257, 'الكويت': 0.5832, 'الدمام': 0.4801}
+   unknown | unknown | {'الرياض': 0.1987, 'الجبيل': 0.3164, 'جدة': 0.3471, 'القصيم': 0.3462, 'الكويت': 0.4528, 'الدمام': 0.3566}
+   unknown | unknown | {'الرياض': 0.1681, 'الجبيل': 0.279, 'جدة': 0.3143, 'القصيم': 0.3082, 'الكويت': 0.3964, 'الدمام': 0.314}
+   unknown | unknown | {'الرياض': 0.0767, 'الجبيل': 0.1167, 'جدة': 0.187, 'القصيم': 0.2043, 'الكويت': 0.2221, 'الدمام': 0.145}
+   unknown | unknown | {'الرياض': 0.0709, 'الجبيل': 0.1083, 'جدة': 0.1732, 'القصيم': 0.1896, 'الكويت': 0.2049, 'الدمام': 0.1341}
+   unknown | unknown | {'الرياض': 0.001, 'الجبيل': 0.0039, 'جدة': 0.0298, 'القصيم': 0.0036, 'الكويت': 0.0071, 'الدمام': 0.0044}
+   unknown | unknown | {'الرياض': 0.001, 'الجبيل': 0.0039, 'جدة': 0.0298, 'القصيم': 0.0036, 'الكويت': 0.0071, 'الدمام': 0.0044}
+   unknown | unknown | {'الرياض': 0.0504, 'الجبيل': 0.0896, 'جدة': 0.0686, 'القصيم': 0.0531, 'الكويت': 0.1006, 'الدمام': 0.0967}
+   unknown | unknown | {'الرياض': 0.0504, 'الجبيل': 0.0896, 'جدة': 0.0686, 'القصيم': 0.0531, 'الكويت': 0.1006, 'الدمام': 0.0967}
+   unknown | unknown | {'الرياض': 0.0406, 'الجبيل': 0.0722, 'جدة': 0.0392, 'القصيم': 0.0576, 'الكويت': 0.0761, 'الدمام': 0.073}
+   unknown | unknown | {'الرياض': 0.0393, 'الجبيل': 0.07, 'جدة': 0.038, 'القصيم': 0.056, 'الكويت': 0.0738, 'الدمام': 0.0708}
+   unknown | unknown | {'الرياض': 0.03, 'الجبيل': 0.034, 'جدة': 0.0226, 'القصيم': 0.0277, 'الكويت': 0.0468, 'الدمام': 0.0375}
+   unknown | unknown | {'الرياض': 0.0064, 'الجبيل': 0.0072, 'جدة': 0.0048, 'القصيم': 0.0059, 'الكويت': 0.01, 'الدمام': 0.008}
+   unknown | unknown | {'الرياض': 0.1707, 'الجبيل': 0.2698, 'جدة': 0.3165, 'القصيم': 0.3145, 'الكويت': 0.4011, 'الدمام': 0.3079}
+   unknown | unknown | {'الرياض': 0.1324, 'الجبيل': 0.2062, 'جدة': 0.2748, 'القصيم': 0.271, 'الكويت': 0.3305, 'الدمام': 0.2411}
+   unknown | unknown | {'الرياض': 0.067, 'الجبيل': 0.1009, 'جدة': 0.1691, 'القصيم': 0.154, 'الكويت': 0.1847, 'الدمام': 0.124}
+   unknown | unknown | {'الرياض': 0.0173, 'الجبيل': 0.0243, 'جدة': 0.0402, 'القصيم': 0.0345, 'الكويت': 0.0508, 'الدمام': 0.0326}
+===== 2020-12-01 =====
+20201201: مجلدات chem = ['gefs.20201201/00/chem/pgrb2ap25/', 'gefs.20201201/00/chem/pgrb2ap5/']
+   gefs.20201201/00/chem/pgrb2ap25/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a2d_0p25.f000.grib2', 'gefs.chem.t00z.a2d_0p25.f003.grib2', 'gefs.chem.t00z.a2d_0p25.f006.grib2', 'gefs.chem.t00z.a2d_0p25.f009.grib2']
+   gefs.20201201/00/chem/pgrb2ap5/ -> 41 ملفا، أمثلة: ['gefs.chem.t00z.a3d_0p50.f000.grib2', 'gefs.chem.t00z.a3d_0p50.f003.grib2', 'gefs.chem.t00z.a3d_0p50.f006.grib2', 'gefs.chem.t00z.a3d_0p50.f009.grib2']
+   ملفات f012: ['gefs.chem.t00z.a2d_0p25.f012.grib2']
+   الملف gefs.20201201/00/chem/pgrb2ap25/gefs.chem.t00z.a2d_0p25.f012.grib2 فيه 31 رسالة. المتغيرات (أول 40):
+      1:0:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      2:867128:d=2020120100:ASYSFK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      3:2242965:d=2020120100:SSALBK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=3.38e-07,<=3.42e-07
+      4:3462357:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=4.3e-07,<=4.5e-07
+      5:4316697:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      6:5148417:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      7:5977447:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      8:6375591:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      9:6768208:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      10:7808897:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      11:8849586:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      12:9467466:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      13:10085346:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      14:10777789:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      15:11469457:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2e-05:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      16:12145170:d=2020120100:SCTAOTK:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <7e-07:aerosol_wavelength >=5.45e-07,<=5.65e-07
+      17:12910577:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=6.2e-07,<=6.7e-07
+      18:13848159:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=8.41e-07,<=8.76e-07
+      19:14756484:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.628e-06,<=1.652e-06
+      20:15875147:d=2020120100:AOTK:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2e-05:aerosol_wavelength >=1.1e-05,<=1.12e-05
+      21:16911022:d=2020120100:PMTF:surface:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      22:17044241:d=2020120100:PMTF:surface:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      23:18087100:d=2020120100:PMTC:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      24:18678311:d=2020120100:PMTF:surface:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      25:19368995:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <1e-05:
+      26:20220773:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Total Aerosol:aerosol_size <2.5e-06:
+      27:21127881:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Dust Dry:aerosol_size <2.5e-06:
+      28:21515844:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Sea Salt Dry:aerosol_size <2.5e-06:
+      29:22529838:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Black Carbon Dry:aerosol_size <2.36e-08:
+      30:23148660:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Particulate Organic Matter Dry:aerosol_size <4.24e-08:
+      31:23756960:d=2020120100:COLMD:entire atmosphere:12 hour fcst:aerosol=Sulphate Dry:aerosol_size <2.5e-06:
+   حجم بيانات الغبار المنزلة: 14315793 بايت
+   unknown | unknown | {'الرياض': 0.7567, 'الجبيل': 0.7539, 'جدة': 0.1847, 'القصيم': 1.1155, 'الكويت': 0.6764, 'الدمام': 0.9481}
+   unknown | unknown | {'الرياض': 0.6757, 'الجبيل': 0.6784, 'جدة': 0.1587, 'القصيم': 1.0135, 'الكويت': 0.5975, 'الدمام': 0.8621}
+   unknown | unknown | {'الرياض': 0.514, 'الجبيل': 0.535, 'جدة': 0.1244, 'القصيم': 0.8356, 'الكويت': 0.4718, 'الدمام': 0.6844}
+   unknown | unknown | {'الرياض': 0.4927, 'الجبيل': 0.5102, 'جدة': 0.1155, 'القصيم': 0.7909, 'الكويت': 0.4453, 'الدمام': 0.6539}
+   unknown | unknown | {'الرياض': 0.0377, 'الجبيل': 0.0799, 'جدة': 0.0123, 'القصيم': 0.2671, 'الكويت': 0.0429, 'الدمام': 0.0876}
+   unknown | unknown | {'الرياض': 0.0349, 'الجبيل': 0.0743, 'جدة': 0.0115, 'القصيم': 0.2439, 'الكويت': 0.0398, 'الدمام': 0.0812}
+   unknown | unknown | {'الرياض': 0.0329, 'الجبيل': 0.0523, 'جدة': 0.043, 'القصيم': 0.0489, 'الكويت': 0.0218, 'الدمام': 0.0654}
+   unknown | unknown | {'الرياض': 0.0329, 'الجبيل': 0.0523, 'جدة': 0.043, 'القصيم': 0.0489, 'الكويت': 0.0218, 'الدمام': 0.0654}
+   unknown | unknown | {'الرياض': 0.3537, 'الجبيل': 0.3009, 'جدة': 0.0442, 'القصيم': 0.3558, 'الكويت': 0.2722, 'الدمام': 0.42}
+   unknown | unknown | {'الرياض': 0.3537, 'الجبيل': 0.3009, 'جدة': 0.0442, 'القصيم': 0.3558, 'الكويت': 0.2722, 'الدمام': 0.42}
+   unknown | unknown | {'الرياض': 0.0658, 'الجبيل': 0.0764, 'جدة': 0.0149, 'القصيم': 0.1363, 'الكويت': 0.1043, 'الدمام': 0.0796}
+   unknown | unknown | {'الرياض': 0.0649, 'الجبيل': 0.0756, 'جدة': 0.0146, 'القصيم': 0.1347, 'الكويت': 0.103, 'الدمام': 0.0786}
+   unknown | unknown | {'الرياض': 0.0238, 'الجبيل': 0.0255, 'جدة': 0.0099, 'القصيم': 0.0275, 'الكويت': 0.0306, 'الدمام': 0.0319}
+   unknown | unknown | {'الرياض': 0.0061, 'الجبيل': 0.0071, 'جدة': 0.0021, 'القصيم': 0.0076, 'الكويت': 0.0086, 'الدمام': 0.0087}
+   unknown | unknown | {'الرياض': 0.4305, 'الجبيل': 0.4611, 'جدة': 0.1095, 'القصيم': 0.7431, 'الكويت': 0.404, 'الدمام': 0.5894}
+   unknown | unknown | {'الرياض': 0.2961, 'الجبيل': 0.3406, 'جدة': 0.0875, 'القصيم': 0.5916, 'الكويت': 0.2877, 'الدمام': 0.4318}
+   unknown | unknown | {'الرياض': 0.1068, 'الجبيل': 0.1505, 'جدة': 0.0593, 'القصيم': 0.3061, 'الكويت': 0.1047, 'الدمام': 0.1862}
+   unknown | unknown | {'الرياض': 0.0278, 'الجبيل': 0.0366, 'جدة': 0.0139, 'القصيم': 0.0947, 'الكويت': 0.0239, 'الدمام': 0.0486}
