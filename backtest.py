@@ -129,7 +129,7 @@ def get_dust(session, cycle, lead):
                     g = ec.codes_grib_new_from_file(f)
                     for icao, (_, lat, lon, _) in POINTS.items():
                         v = ec.codes_grib_find_nearest(g, lat, lon)[0].value
-                        out[name][icao] = v * 1e9 if name == "dust" else v  # kg/m3 -> µg/m3
+                        out[name][icao] = v  # PMTC بوحدة µg/m3 أصلا (تحققنا من القيم)
                     ec.codes_release(g)
                 break
     return out
