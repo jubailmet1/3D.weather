@@ -311,7 +311,8 @@ PAGE = """<!doctype html>
 <title>خريطة الضباب 3D</title>
 <script>__PLOTLY__</script>
 <style>body{margin:0;padding:10px;font-family:sans-serif;background:#0f1720;color:#eee}
-#map{height:62vh;direction:ltr}
+#map,#section{height:max(62vh,480px);direction:ltr}
+@media (min-width:820px){#map,#section{height:max(88vh,680px)}body{padding:6px 14px}h3{margin:6px 0}}
 #zoom{display:flex;justify-content:center;gap:10px;margin:4px}
 #zoom button{width:40px;height:34px;font-size:20px;border:0;border-radius:6px;background:#dde;color:#111}
 input,select{width:100%;margin:6px 0;font-size:16px}
@@ -323,7 +324,7 @@ table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th
 <div id="err" style="color:#ff8080"></div>
 <script>window.onerror=m=>{document.getElementById("err").textContent="خطأ: "+m}</script>
 <div id="time"></div><input id="slider" type="range" min="0" value="0">
-<div style="position:relative"><div id="map"></div><div id="section" style="display:none;height:62vh;direction:ltr"></div>
+<div style="position:relative"><div id="map"></div><div id="section" style="display:none"></div>
 </div>
 <div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button id="side" onclick="side()">عرض جانبي</button></div>
 <div class="bar"><label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
@@ -411,7 +412,7 @@ function draw(){
     scene:{xaxis:{title:{text:"الطول"},range:[x0,x1]},yaxis:{title:{text:"العرض"},range:[y0,y1]},zaxis:{title:{text:""},range:[0,7.4],showticklabels:false},
     aspectmode:"manual",aspectratio:{x:1.2,y:1,z:1.1},camera:{eye:{...HOME}}}},{responsive:true,displayModeBar:false});
 }
-const HOME={x:0,y:-1.9,z:1.3};
+const HOME=innerWidth>=820?{x:0,y:-1.5,z:1.05}:{x:0,y:-1.9,z:1.3};  // الشاشات الكبيرة ووضع سطح المكتب في الجوال: كاميرا أقرب فتملأ الخريطة الإطار
 let view=0;
 function setView(v){view=v;show(false);}
 let flat=false;
