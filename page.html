@@ -137,7 +137,7 @@ function draw(){
     textfont:{color:"#fff",size:11},marker:{size:4,color:pts.map(p=>p[2]>=p[3]?"#ffe14d":"#fff"),line:{color:"#111",width:1}}};
   const big=pts.map((p,i)=>i).filter(i=>pts[i][2]!=null&&pts[i][2]>=pts[i][3]);  // القيمة في أثر مستقل: الرقم مع العربي يصغر في بعض المتصفحات
   const values={type:"scatter3d",mode:"text",hoverinfo:"skip",x:big.map(i=>points.x[i]),y:big.map(i=>points.y[i]),z:big.map(i=>points.z[i]),
-    text:big.map(i=>"<b>"+(KIND==="rain"?pts[i][2].toFixed(1):Math.round(pts[i][2]))+"</b>"),textposition:"bottom center",textfont:{color:"#ffe14d",size:13}};
+    text:big.map(i=>"<b>"+(KIND==="rain"?pts[i][2].toFixed(1):Math.round(pts[i][2]))+"</b>"),textposition:big.map(i=>points.textposition[i]==="middle right"?"top center":"middle right"),textfont:{color:"#ffe14d",size:18}};
   const frames=shown.map(m=>({type:"scatter3d",mode:"lines",hoverinfo:"skip",x:[x0,x1,x1,x0,x0],y:[y0,y0,y1,y1,y0],z:Array(5).fill(Z(m)),line:{color:COL[m],width:2}}));
   const ruler={type:"scatter3d",mode:"lines+markers+text",hoverinfo:"skip",x:[x0,...shown.map(()=>x0)],y:[y1,...shown.map(()=>y1)],z:[0,...shown.map(Z)],
     line:{color:"#fff",width:3},marker:{size:[0,...shown.map(()=>4)],color:["#fff",...shown.map(m=>COL[m])]},
