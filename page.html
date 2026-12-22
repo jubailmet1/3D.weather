@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خريطة ظواهر الطقس 3D</title>
+<script>__PLOTLY__</script>
+<style>body{margin:0;padding:10px;font-family:sans-serif;background:#0f1720;color:#eee}
+h3{margin:4px 0}p{margin:6px 0}
+#map,#section{height:max(62vh,480px);direction:ltr}
+@media (min-width:820px){#map,#section{height:max(84vh,680px)}body{padding:6px 14px}}
+button{font:inherit;cursor:pointer;color:#111;background:#dde;border:0;border-radius:6px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb000}
+#clock{display:flex;align-items:center;gap:10px;margin:6px 0}#clock input{flex:1;margin:0}
+#play{min-width:92px;height:44px;background:#ffb000;font-weight:bold}
+#zoom{display:flex;justify-content:center;gap:10px;margin:4px}
+#zoom button{width:48px;height:44px;font-size:20px}
+input,select{width:100%;margin:6px 0;font-size:16px}
+select{height:44px;background:#1c2733;color:#eee;border:1px solid #456;border-radius:6px;padding:0 8px}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid #456;padding:5px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:6px}.bar button{min-height:44px;padding:8px 12px}
+.bar input{width:20px;height:20px;margin:0;vertical-align:middle}.bar label{padding:6px 0}
+#fognote,.key{text-align:center;font-size:13px;line-height:1.7}</style>
+</head><body>
+<h3>خريطة ظواهر الطقس 3D (تجريبية)</h3>
+<div id="err" style="color:#ff8080"></div>
+<script>window.onerror=m=>{document.getElementById("err").textContent="خطأ: "+m}</script>
+<select id="kind" aria-label="الظاهرة"><option value="dust">الظاهرة: غبار</option><option value="thunder">الظاهرة: عواصف رعدية</option><option value="rain">الظاهرة: أمطار</option><option value="fog">الظاهرة: ضباب</option></select>
+<div id="time"></div>
+<div id="clock"><button id="play">▶ تشغيل</button><input id="slider" type="range" min="0" value="0" aria-label="الوقت"></div>
+<div id="fognote"></div>
+<div id="map"></div><div id="section" style="display:none"></div>
+<div id="zoom"><button onclick="zoom(0.8)" aria-label="تقريب">+</button><button onclick="zoom(1.25)" aria-label="إبعاد">−</button><button onclick="zoom(0)" aria-label="إعادة الضبط">⟲</button></div>
+<div class="bar"><button id="all" onclick="setView(0)">المملكة والخليج</button> <button id="east" onclick="setView(1)">الساحل الشرقي</button> <button id="side" onclick="side()">عرض جانبي</button></div>
+<div class="bar"><label><input type="checkbox" id="cloud" checked> الغيوم المحتملة</label>
+<label><input type="checkbox" id="air" checked> طبقات الجو</label>
+<label><input type="checkbox" class="band" value="925,850" checked> منخفضة</label>
+<label><input type="checkbox" class="band" value="700,500" checked> متوسطة</label>
+<label><input type="checkbox" class="band" value="300,200" checked> عالية</label></div>
+<div class="key"><span style="color:#dfe8f2">■</span> أبيض شفاف: رطوبة ≥80% (غيوم محتملة) في مستواها الحقيقي<br>
+<span style="color:#18c6ff">■</span> رطب · <span style="color:#c98a3d">●</span> جاف · <span style="color:#bbb">●</span> متوسط · <span style="color:#ff4d4d">◆</span> تيار نفاث · <span style="color:#ffa500">✚</span> رياح قوية</div>
+<select id="city" aria-label="المدينة"></select><div id="levels"></div><div id="info"></div>
+<p><small>المصدر: NOAA GFS وGEFS-Aerosols. التضاريس والمستويات بمقياس ارتفاع واحد مضغوط للأعلى كي تظهر الجبال. سماكة الغبار والمطر والضباب وارتفاع أعمدة الرعد تمثّل الشدة، وليست ارتفاعا متوقعا. الدرجة ليست احتمالا، ولا تستخدم لقرارات السلامة.</small></p>
+<script>
+const T=__TERRAIN__, R=__RESULTS__, L=__LEVELS__, B=__BORDERS__, G=__GRID__, C=__CITIES__, A=__AIRPORTS__;
+const times=[...new Set(R.map(r=>r.valid_utc))], names=Object.keys(C), $=id=>document.getElementById(id);
+$("slider").max=times.length-1;
+names.forEach(n=>$("city").add(new Option(n,n)));
+const near=(a,v)=>a.reduce((b,x,i)=>Math.abs(x-v)<Math.abs(a[b]-v)?i:b,0);
+const ftAt=(lat,lon)=>T.z[near(T.y,lat)][near(T.x,lon)], height=n=>ftAt(...C[n]);
+const H=ft=>Math.pow(Math.max(0,ft)/1000,0.7);  // مقياس ارتفاع واحد للتضاريس والمستويات والظواهر
+const FT={925:2500,850:5000,700:10000,500:18000,300:30000,200:39000}, MB=[925,850,700,500,300,200], Z=mb=>H(FT[mb]);
+const GZ=T.z.map((r,i)=>r.map((v,j)=>T.color[i][j]===-1500?0:H(v)));
+const BZ=B.x.map((v,i)=>v===null?null:H(ftAt(B.y[i],v))+0.12);
+// يفك الشبكة المضغوطة ويستكملها خطيا على شبكة التضاريس (0.25 درجة)
+const code=c=>c<127?c-48:c-82;
+function unpack(s,unit){const ny=T.y.length,nx=T.x.length,k=s.length===nx*ny?1:s.length===((nx+1)/2)*((ny+1)/2)?2:4,w=(nx-1)/k+1,h=(ny-1)/k+1;
+  const at=(i,j)=>code(s.charCodeAt(Math.min(i,h-1)*w+Math.min(j,w-1)))*unit;
+  return T.y.map((_,i)=>T.x.map((_,j)=>{const a=Math.floor(i/k),b=Math.floor(j/k),u=i/k-a,v=j/k-b;
+    return u||v?(at(a,b)*(1-v)+at(a,b+1)*v)*(1-u)+(at(a+1,b)*(1-v)+at(a+1,b+1)*v)*u:at(a,b);}));}
+// الظواهر: وحدة القيمة، والعتبات، والألوان، وارتفاع يمثل الشدة (بآلاف الأقدام، صفر عند أول عتبة)
+const P={
+  dust:{unit:10,cuts:[100,200,400],max:800,col:["#ffd08a","#ff9528","#b04a00"],top:v=>7*(1-Math.exp(-(v-100)/250)),op:0.85,
+    title:"غبار GEFS-Aerosols، PM10 سطحي µg/m³:",lab:["محتمل ≥100","كثيف ≥200","شديد ≥400"]},
+  cams:{unit:1,cuts:[50,65,80],max:100,col:["#ffd08a","#ff9528","#b04a00"],top:v=>(v-50)/10,op:0.85,
+    title:"غبار CAMS (احتياطي)، الرؤية:",lab:["≤5 كم","≤3.5 كم","≤2 كم"]},
+  rain:{unit:0.5,cuts:[0.4,2,10,25],max:40,col:["#a5dcff","#4da3ff","#1a57e0","#7a1fd0"],top:v=>12*(1-Math.exp(-(v-0.4)/5)),op:0.8,
+    title:"مطر 3 ساعات (مم):",lab:["≥0.5","≥2","≥10 غزير","≥25 غزير جدا"]},
+  thunder:{unit:1,cuts:[20,40,60],max:100,col:["#ffb3b3","#ff4a4a","#b00020"],top:v=>36*(1-Math.exp(-(v-20)/25)),op:0.9,
+    title:"مؤشر الرعد، بشرط وجود مطر متوقع:",lab:["ضعيف ≥20","متوسط ≥40","قوي ≥60"]},
+  rad:{unit:1,cuts:[50,65,80],max:100,col:["#ffb3da","#ff4fae","#c4006a"],top:v=>(v-50)/20,op:0.85,
+    title:"ضباب إشعاعي:",lab:["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"]},
+  adv:{unit:1,cuts:[50,65,80],max:100,col:["#cdb0ff","#9a5cf0","#5a12b8"],top:v=>(v-50)/25,op:0.85,
+    title:"ضباب انجرافي:",lab:["متوسطة 50+","مرتفعة 65+","مرتفعة جدا 80+"]}};
+function bands(p){const a=p.cuts[0],s=[],n=v=>(v-a)/(p.max-a);
+  p.cuts.forEach((c,i)=>{s.push([n(c),p.col[i]],[i+1<p.cuts.length?n(p.cuts[i+1]):1,p.col[i]]);});return s;}
+// سطح الظاهرة ينزل تحت الأرض دون العتبة، فتظهر حافته ناعمة عند العتبة تماما
+function layer(k,s){const p=P[k],f=unpack(s,p.unit);let peak=0;
+  const z=f.map((r,i)=>r.map((v,j)=>{if(v>peak)peak=v;const h=p.top(v);
+    if(h>0)return H(H0(i,j)+h*1000)+0.02;
+    for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)if(f[a]&&f[a][b]>p.cuts[0])return GZ[i][j]-Math.min(0.5,0.05-h*0.4);
+    return null;}));
+  return {peak,trace:{type:"surface",x:T.x,y:T.y,z,surfacecolor:f,cmin:p.cuts[0],cmax:p.max,colorscale:bands(p),showscale:false,opacity:p.op,
+    lighting:{ambient:0.75,diffuse:0.5,specular:0.05,roughness:0.9},hovertemplate:"%{surfacecolor:.0f}<extra></extra>"}};}
+const H0=(i,j)=>T.color[i][j]===-1500?0:T.z[i][j];
+const CY=T.y.filter((_,i)=>i%2===0), CX=T.x.filter((_,i)=>i%2===0);
+function clouds(t,on){const lv=MB.filter(m=>G[t].rh&&G[t].rh[m]),x=[],y=[],z=[],value=[];let any=false;
+  // مستويان جافان أسفل وأعلى كي تُغلق الأحجام
+  [[H(1200),null],...lv.map(m=>[Z(m),m]),[H(41500),null]].forEach(([h,m])=>CY.forEach((a,i)=>CX.forEach((o,j)=>{
+    const v=m&&on.includes(m)&&FT[m]>T.z[i*2][j*2]?code(G[t].rh[m].charCodeAt(i*CX.length+j)):0;
+    if(v>=80)any=true;x.push(o);y.push(a);z.push(h);value.push(v);})));
+  return any?[{type:"isosurface",x,y,z,value,isomin:80,isomax:200,surface:{count:2,fill:1},caps:{x:{show:false},y:{show:false},z:{show:false}},
+    colorscale:[[0,"#eaf1f8"],[1,"#eaf1f8"]],showscale:false,opacity:0.28,hoverinfo:"skip",lighting:{ambient:0.8,diffuse:0.4,specular:0}}]:[];}
+const NAMES={spread:["فرق الندى","°"],wind:["الرياح"," م/ث"],low_cloud:["الغيوم المنخفضة","%"],inversion:["فرق حرارة 925","°"],
+  td_minus_surface:["الندى ناقص حرارة السطح","°"],rh:["الرطوبة","%"],is_night:["ليل",""],onshore:["رياح من البحر",""],upslope_wind:["الصعود"," م/ث"]};
+const ar=s=>s.replace(/\((\w+)=([^)]*)\)/,(m,k,v)=>NAMES[k]?"("+NAMES[k][0]+": "+(k==="is_night"||k==="onshore"?(+v?"نعم":"لا"):v+NAMES[k][1])+")":m);
+const best=r=>Math.max(...Object.values(r.fog).map(f=>f.score));
+const COL={925:"#7dff7d",850:"#c8ff5a",700:"#ffe14d",500:"#ffad33",300:"#ff7ad9",200:"#c59bff"};
+const HOME=innerWidth>=820?{x:0,y:-1.5,z:1.15}:{x:0,y:-1.75,z:1.35};
+let view=0, flat=false, timer=null;
+function draw(){
+  const t=times[$("slider").value], rows=R.filter(r=>r.valid_utc===t), KIND=$("kind").value;
+  $("time").textContent=new Date(t).toLocaleString("ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",dateStyle:"full",timeStyle:"short"})+" (توقيت السعودية)";
+  const kind=l=>l.mb<=300&&l.kt>=70?["diamond","#ff4d4d"]:l.mb>=850&&l.kt>=25?["cross","#ffa500"]:l.rh>=80?["square","#18c6ff"]:l.rh<=30?["circle","#c98a3d"]:["circle","#bbb"];
+  const note=l=>{const a=[l.rh>=80?"رطب (غيوم محتملة)":l.rh<=30?"جاف":"رطوبة متوسطة"];
+    if(l.mb<=300&&l.kt>=70)a.push("تيار نفاث");else if(l.mb>=850&&l.kt>=25)a.push("رياح قوية");return a.join("، ");};
+  const [x0,x1,y0,y1]=view?[47,53,23.5,28.5]:[32,62,10,35];
+  [["all",!flat&&!view],["east",!flat&&view],["side",flat]].forEach(([id,a])=>$(id).style.background=a?"#ffb000":"#dde");
+  const on=[...document.querySelectorAll(".band:checked")].flatMap(b=>b.value.split(",").map(Number)), shown=MB.filter(m=>on.includes(m));
+  const inside=([a,o])=>o>=x0&&o<=x1&&a>=y0&&a<=y1;
+  const city=$("city").value;
+  $("levels").innerHTML="<h4>طبقات الجو فوق "+city+"</h4><table><tr><th>mb</th><th>قدم</th><th>الرطوبة</th><th>الرياح (عقدة)</th><th>الحالة</th></tr>"+
+    [...L[t][city]].reverse().map(l=>l.ft>height(city)?"<tr><td>"+l.mb+"</td><td>"+l.ft+"</td><td>"+l.rh+"%</td><td>"+l.kt+"</td><td>"+note(l)+"</td></tr>":"").join("")+"</table>";
+  const r=rows.find(r=>r.city===city);
+  $("info").innerHTML=Object.entries(r.fog).map(([k,f])=>"<h4>ضباب "+k+": "+f.score+"/100</h4>"+
+    f.support.map(s=>"<div>✅ <bdi>"+ar(s)+"</bdi></div>").join("")+f.inhibit.map(s=>"<div>❌ <bdi>"+ar(s)+"</bdi></div>").join("")).join("");
+  if(flat){const pts=names.flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
+    return Plotly.react("section",[{type:"scatter",mode:"markers",x:pts.map(a=>a.n),y:pts.map(a=>Z(a.mb)),text:pts.map(note),hoverinfo:"x+text",
+      marker:{size:16,symbol:pts.map(a=>kind(a)[0]),color:pts.map(a=>kind(a)[1])}}],
+      {margin:{l:105,r:10,t:10,b:40},paper_bgcolor:"#0f1720",plot_bgcolor:"#0f1720",font:{color:"#eee"},
+       xaxis:{categoryorder:"array",categoryarray:names,range:[-0.5,names.length-0.5]},
+       yaxis:{range:[1,14],tickvals:shown.map(Z),ticktext:shown.map(m=>m+"mb "+FT[m]/1000+"k ft"),gridcolor:"#456"}},
+      {responsive:true,displayModeBar:false});}
+  const ground={type:"surface",x:T.x,y:T.y,z:GZ,surfacecolor:T.color,cmin:-1500,cmax:9000,showscale:false,hoverinfo:"skip",
+    lighting:{ambient:0.62,diffuse:0.75,specular:0.05,roughness:0.95,fresnel:0},lightposition:{x:-20000,y:30000,z:20000},
+    colorscale:[[0,"#1d5f99"],[0.13,"#1d5f99"],[0.14,"#6f9a55"],[0.3,"#d3bd7a"],[0.6,"#a06a3c"],[1,"#f2f2f2"]]};
+  const keys=(KIND==="fog"?["rad","adv"]:KIND==="dust"&&!G[t].dust?["cams"]:[KIND]);
+  const made=keys.filter(k=>G[t][k]).map(k=>({k,...layer(k,G[t][k])})), visible=made.filter(m=>m.peak>P[m.k].cuts[0]);
+  $("fognote").innerHTML=keys.map(k=>P[k].title+" "+P[k].lab.map((n,b)=>'<span style="color:'+P[k].col[b]+'">■</span> '+n).join(" · ")).join("<br>")+
+    "<br>"+(!made.length?"لا بيانات لهذه الظاهرة في هذا الوقت":!visible.length?"لا مناطق فوق العتبة في هذا الوقت":"&nbsp;");
+  const border={type:"scatter3d",mode:"lines",hoverinfo:"skip",x:B.x,y:B.y,z:BZ,line:{color:"#111",width:3}};
+  // نقاط المدن: درجة الضباب لمدنه الخمس، وقيمة الظاهرة للمطارات في غيره
+  const val={rain:0,thunder:1,dust:2}[KIND], ap=G[t].ap||{};
+  const pts=(KIND==="fog"?rows.map(r=>[r.city,C[r.city],best(r),50]):Object.keys(A).map(n=>[n,A[n],(ap[n]||[])[val],P[KIND].cuts[0]])).filter(p=>inside(p[1]));
+  const points={type:"scatter3d",mode:"markers+text",x:pts.map(p=>p[1][1]),y:pts.map(p=>p[1][0]),
+    z:pts.map(p=>{const g=ftAt(...p[1]),h=KIND!=="fog"&&p[2]!=null?P[KIND].top(p[2]):0;return H(g+Math.max(0,h)*1000)+0.45;}),
+    text:pts.map(p=>p[0]),hovertext:pts.map(p=>p[0]+": "+(p[2]==null?"لا بيانات":Math.round(p[2]*10)/10)),hoverinfo:"text",
+    textposition:pts.map(p=>({"الأحساء":"middle left","الدوحة":"middle right","الجبيل":"middle left","الدمام":"middle right"})[p[0]]||"top center"),
+    textfont:{color:"#fff",size:11},marker:{size:4,color:pts.map(p=>p[2]>=p[3]?"#ffe14d":"#fff"),line:{color:"#111",width:1}}};
+  const big=pts.map((p,i)=>i).filter(i=>pts[i][2]!=null&&pts[i][2]>=pts[i][3]);  // القيمة في أثر مستقل: الرقم مع العربي يصغر في بعض المتصفحات
+  const values={type:"scatter3d",mode:"text",hoverinfo:"skip",x:big.map(i=>points.x[i]),y:big.map(i=>points.y[i]),z:big.map(i=>points.z[i]),
+    text:big.map(i=>"<b>"+(KIND==="rain"?pts[i][2].toFixed(1):Math.round(pts[i][2]))+"</b>"),textposition:"bottom center",textfont:{color:"#ffe14d",size:13}};
+  const frames=shown.map(m=>({type:"scatter3d",mode:"lines",hoverinfo:"skip",x:[x0,x1,x1,x0,x0],y:[y0,y0,y1,y1,y0],z:Array(5).fill(Z(m)),line:{color:COL[m],width:2}}));
+  const ruler={type:"scatter3d",mode:"lines+markers+text",hoverinfo:"skip",x:[x0,...shown.map(()=>x0)],y:[y1,...shown.map(()=>y1)],z:[0,...shown.map(Z)],
+    line:{color:"#fff",width:3},marker:{size:[0,...shown.map(()=>4)],color:["#fff",...shown.map(m=>COL[m])]},
+    text:["",...shown.map(m=>"<b>"+m+"mb "+FT[m]/1000+"k ft</b>")],textposition:"middle right",textfont:{size:11,color:["#fff",...shown.map(m=>COL[m])]}};
+  const seen=names.filter(n=>inside(C[n])), air=seen.flatMap(n=>L[t][n].filter(l=>l.ft>height(n)&&on.includes(l.mb)).map(l=>({n,...l})));
+  const aloft={type:"scatter3d",mode:"markers",x:air.map(a=>C[a.n][1]),y:air.map(a=>C[a.n][0]),z:air.map(a=>Z(a.mb)),
+    text:air.map(a=>a.n+" "+a.mb+"mb: "+note(a)),hoverinfo:"text",marker:{size:5,symbol:air.map(a=>kind(a)[0]),color:air.map(a=>kind(a)[1])}};
+  const poles={type:"scatter3d",mode:"lines",hoverinfo:"skip",line:{color:"#ffffff",width:2},opacity:0.4,
+    x:seen.flatMap(n=>[C[n][1],C[n][1],null]),y:seen.flatMap(n=>[C[n][0],C[n][0],null]),z:seen.flatMap(n=>[H(height(n)),Z(200),null])};
+  const axis=(title,range)=>({title:{text:title},range,color:"#9ab",gridcolor:"#243240",showspikes:false,showbackground:false});
+  return Plotly.react("map",[ground,...visible.map(m=>m.trace),border,points,values,...($("air").checked?[...frames,ruler,poles,aloft]:[]),...($("cloud").checked?clouds(t,on):[])],
+    {margin:{l:0,r:0,t:0,b:0},paper_bgcolor:"#0f1720",font:{color:"#eee"},showlegend:false,uirevision:1,
+    scene:{xaxis:axis("الطول",[x0,x1]),yaxis:axis("العرض",[y0,y1]),zaxis:{title:{text:""},range:[-0.1,13.7],showticklabels:false,showgrid:false,zeroline:false,showspikes:false,showbackground:false},
+    aspectmode:"manual",aspectratio:{x:1.3,y:1.15,z:0.75},camera:{eye:{...HOME},center:{x:0,y:0,z:innerWidth>=820?-0.2:-0.12}}}},{responsive:true,displayModeBar:false});
+}
+function setView(v){view=v;show(false);}
+function show(f){flat=f;$("map").style.display=f?"none":"block";$("section").style.display=f?"block":"none";
+  $("zoom").style.display=f?"none":"flex";draw();Plotly.Plots.resize(f?"section":"map");}
+function side(){show(true);}
+function stop(){clearTimeout(timer);timer=null;$("play").textContent="▶ تشغيل";}
+async function step(){const s=$("slider");s.value=+s.value>=+s.max?0:+s.value+1;await draw();if(timer)timer=setTimeout(step,900);}
+$("play").onclick=()=>{if(timer)return stop();$("play").textContent="⏸ إيقاف";timer=setTimeout(step,50);};
+$("air").onchange=$("kind").onchange=$("city").onchange=$("cloud").onchange=()=>draw();
+document.querySelectorAll(".band").forEach(b=>b.onchange=()=>draw());
+function zoom(k){const cam=$("map")._fullLayout.scene._scene.getCamera(), e=cam.eye, c=cam.center;
+  if(!k){Plotly.relayout("map",{"scene.camera":{eye:{...HOME},center:{x:0,y:0,z:innerWidth>=820?-0.2:-0.12},up:{x:0,y:0,z:1}}});return;}
+  const d=Math.hypot(e.x-c.x,e.y-c.y,e.z-c.z), f=Math.min(Math.max(d*k,0.3),4)/d;
+  Plotly.relayout("map",{"scene.camera":{...cam,eye:{x:c.x+(e.x-c.x)*f,y:c.y+(e.y-c.y)*f,z:c.z+(e.z-c.z)*f}}});}
+$("slider").oninput=()=>{stop();draw();};
+$("slider").value=Math.max(0,times.findIndex(v=>new Date(v)>=Date.now()-5400000));
+draw();
+</script></body></html>

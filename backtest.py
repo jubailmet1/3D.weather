@@ -7,7 +7,7 @@ import requests
 import eccodes as ec
 from download import variables
 from fog_score import score_fog
-from make_map import thunder_index
+from make_map import thunder_index, gate_thunder
 
 S3 = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 GEFS = "https://noaa-gefs-pds.s3.amazonaws.com"
@@ -17,7 +17,7 @@ KSA = timezone(timedelta(hours=3))
 # الاسم: (عرض, طول, قطاع رياح البحر أو None). رمز ICAO هو المفتاح
 POINTS = {"OEJN": ("جدة", 21.68, 39.16, (200, 340)), "OEMA": ("المدينة", 24.55, 39.70, None),
           "OERK": ("الرياض", 24.96, 46.70, None), "OEGS": ("القصيم", 26.30, 43.77, None),
-          "OKBK": ("الكويت", 29.23, 47.97, None), "OEDF": ("الدمام", 26.47, 49.80, (0, 135)),
+          "OKKK": ("الكويت", 29.23, 47.97, None), "OEDF": ("الدمام", 26.47, 49.80, (0, 135)),
           "OEAH": ("الأحساء", 25.29, 49.49, None), "OTHH": ("الدوحة", 25.27, 51.61, (330, 120)),
           "OEJB": ("الجبيل", 27.04, 49.41, (0, 120)), "OEHL": ("حائل", 27.44, 41.69, None),
           "OERR": ("عرعر", 30.90, 41.14, None), "OERF": ("رفحاء", 29.63, 43.49, None),
@@ -157,6 +157,8 @@ def predict(p, sector, when):
     if all(("sn", k) in p for k in ("cape", "cin", "pwat")):
         thunder = thunder_index(p["sn", "cape"], p["sn", "cin"], p["sn", "pwat"], None,
                                 p.get(("aux", "r", 700)), p.get(("aux", "w", 700)))
+    if thunder is not None:
+        thunder = gate_thunder(thunder, rain)
     return {"fog": max(x["score"] for x in s.values()), "rain": rain, "ts": thunder}
 
 
