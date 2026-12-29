@@ -171,6 +171,8 @@
 "الأحساء|2026-12-29T18:00:00+00:00": 0,
 "الأحساء|2026-12-29T21:00:00+00:00": 0,
 "الأحساء|2026-12-30T00:00:00+00:00": 0,
+"الأحساء|2026-12-30T03:00:00+00:00": 0,
+"الأحساء|2026-12-30T06:00:00+00:00": 0,
 "الجبيل|2026-12-08T18:00:00+00:00": 0,
 "الجبيل|2026-12-08T21:00:00+00:00": 0,
 "الجبيل|2026-12-09T00:00:00+00:00": 0,
@@ -342,6 +344,8 @@
 "الجبيل|2026-12-29T18:00:00+00:00": 0,
 "الجبيل|2026-12-29T21:00:00+00:00": 0,
 "الجبيل|2026-12-30T00:00:00+00:00": 0,
+"الجبيل|2026-12-30T03:00:00+00:00": 0,
+"الجبيل|2026-12-30T06:00:00+00:00": 0,
 "الدمام|2026-12-08T18:00:00+00:00": 0,
 "الدمام|2026-12-08T21:00:00+00:00": 0,
 "الدمام|2026-12-09T00:00:00+00:00": 0,
@@ -513,6 +517,8 @@
 "الدمام|2026-12-29T18:00:00+00:00": 0,
 "الدمام|2026-12-29T21:00:00+00:00": 0,
 "الدمام|2026-12-30T00:00:00+00:00": 0,
+"الدمام|2026-12-30T03:00:00+00:00": 0,
+"الدمام|2026-12-30T06:00:00+00:00": 0,
 "الدوحة|2026-12-08T18:00:00+00:00": 37,
 "الدوحة|2026-12-08T21:00:00+00:00": 78,
 "الدوحة|2026-12-09T00:00:00+00:00": 81,
@@ -684,6 +690,8 @@
 "الدوحة|2026-12-29T18:00:00+00:00": 0,
 "الدوحة|2026-12-29T21:00:00+00:00": 0,
 "الدوحة|2026-12-30T00:00:00+00:00": 0,
+"الدوحة|2026-12-30T03:00:00+00:00": 0,
+"الدوحة|2026-12-30T06:00:00+00:00": 0,
 "جدة|2026-12-08T18:00:00+00:00": 0,
 "جدة|2026-12-08T21:00:00+00:00": 0,
 "جدة|2026-12-09T00:00:00+00:00": 0,
@@ -854,7 +862,9 @@
 "جدة|2026-12-29T15:00:00+00:00": 0,
 "جدة|2026-12-29T18:00:00+00:00": 0,
 "جدة|2026-12-29T21:00:00+00:00": 0,
-"جدة|2026-12-30T00:00:00+00:00": 0
+"جدة|2026-12-30T00:00:00+00:00": 0,
+"جدة|2026-12-30T03:00:00+00:00": 0,
+"جدة|2026-12-30T06:00:00+00:00": 0
 },
 "fvals": {
 "الأحساء|2026-12-11T03:00:00+00:00": {
@@ -2681,6 +2691,30 @@
 "temp": 18.3,
 "wind": 2.8
 },
+"الأحساء|2026-12-30T03:00:00+00:00": {
+"dir": 213,
+"inversion": -0.3,
+"is_night": 1,
+"low_cloud": 100.0,
+"onshore": 0,
+"rh": 35.2,
+"spread": 15.5,
+"td_minus_surface": -13.7,
+"temp": 17.6,
+"wind": 2.5
+},
+"الأحساء|2026-12-30T06:00:00+00:00": {
+"dir": 175,
+"inversion": -3.3,
+"is_night": 0,
+"low_cloud": 1.9000000000000001,
+"onshore": 0,
+"rh": 28.900000000000002,
+"spread": 18.6,
+"td_minus_surface": -20.9,
+"temp": 20.1,
+"wind": 3.5
+},
 "الجبيل|2026-12-11T03:00:00+00:00": {
 "dir": 323,
 "inversion": -8.8,
@@ -4504,6 +4538,30 @@
 "td_minus_surface": -6.3,
 "temp": 20.2,
 "wind": 6.8
+},
+"الجبيل|2026-12-30T03:00:00+00:00": {
+"dir": 178,
+"inversion": -3.4,
+"is_night": 1,
+"low_cloud": 99.80000000000001,
+"onshore": 0,
+"rh": 65.5,
+"spread": 6.6,
+"td_minus_surface": -7.4,
+"temp": 19.8,
+"wind": 7.6
+},
+"الجبيل|2026-12-30T06:00:00+00:00": {
+"dir": 176,
+"inversion": -2.4,
+"is_night": 0,
+"low_cloud": 95.7,
+"onshore": 0,
+"rh": 70.9,
+"spread": 5.3,
+"td_minus_surface": -8.9,
+"temp": 16.9,
+"wind": 8.3
 },
 "الدمام|2026-12-11T03:00:00+00:00": {
 "dir": 299,
@@ -6329,6 +6387,30 @@
 "temp": 18.9,
 "wind": 5.5
 },
+"الدمام|2026-12-30T03:00:00+00:00": {
+"dir": 186,
+"inversion": -2.0,
+"is_night": 1,
+"low_cloud": 79.10000000000001,
+"onshore": 0,
+"rh": 63.6,
+"spread": 7.0,
+"td_minus_surface": -6.2,
+"temp": 18.7,
+"wind": 5.0
+},
+"الدمام|2026-12-30T06:00:00+00:00": {
+"dir": 111,
+"inversion": -2.6,
+"is_night": 0,
+"low_cloud": 100.0,
+"onshore": 1,
+"rh": 53.0,
+"spread": 9.8,
+"td_minus_surface": -10.0,
+"temp": 18.7,
+"wind": 2.9
+},
 "الدوحة|2026-12-11T03:00:00+00:00": {
 "dir": 307,
 "inversion": -5.3,
@@ -8153,6 +8235,30 @@
 "temp": 19.3,
 "wind": 4.9
 },
+"الدوحة|2026-12-30T03:00:00+00:00": {
+"dir": 142,
+"inversion": -1.7,
+"is_night": 1,
+"low_cloud": 5.2,
+"onshore": 0,
+"rh": 69.2,
+"spread": 5.8,
+"td_minus_surface": -3.4,
+"temp": 19.1,
+"wind": 4.8
+},
+"الدوحة|2026-12-30T06:00:00+00:00": {
+"dir": 172,
+"inversion": -4.7,
+"is_night": 0,
+"low_cloud": 98.7,
+"onshore": 0,
+"rh": 45.7,
+"spread": 12.3,
+"td_minus_surface": -16.2,
+"temp": 21.5,
+"wind": 5.3
+},
 "جدة|2026-12-11T03:00:00+00:00": {
 "dir": 17,
 "inversion": -4.3,
@@ -9976,6 +10082,30 @@
 "td_minus_surface": -10.7,
 "temp": 22.8,
 "wind": 5.4
+},
+"جدة|2026-12-30T03:00:00+00:00": {
+"dir": 10,
+"inversion": -6.8,
+"is_night": 1,
+"low_cloud": 0.0,
+"onshore": 0,
+"rh": 58.6,
+"spread": 8.4,
+"td_minus_surface": -10.4,
+"temp": 22.1,
+"wind": 5.4
+},
+"جدة|2026-12-30T06:00:00+00:00": {
+"dir": 10,
+"inversion": -7.2,
+"is_night": 0,
+"low_cloud": 0.0,
+"onshore": 0,
+"rh": 52.1,
+"spread": 10.3,
+"td_minus_surface": -13.9,
+"temp": 22.5,
+"wind": 6.6
 }
 },
 "obs": {
@@ -11774,6 +11904,30 @@
 "OEAB|1798524000": {
 "fog": false,
 "raw": "METAR OEAB 290600Z 00000KT CAVOK 17/00 Q1027 NOSIG"
+},
+"OEAB|1798527600": {
+"fog": false,
+"raw": "METAR OEAB 290700Z 18005KT CAVOK 20/M05 Q1027 NOSIG"
+},
+"OEAB|1798531200": {
+"fog": false,
+"raw": "METAR OEAB 290800Z 18010KT CAVOK 19/00 Q1026 NOSIG"
+},
+"OEAB|1798534800": {
+"fog": false,
+"raw": "METAR OEAB 290900Z 21012KT CAVOK 19/03 Q1026 NOSIG"
+},
+"OEAB|1798538400": {
+"fog": false,
+"raw": "METAR OEAB 291000Z 18008KT CAVOK 19/04 Q1025 NOSIG"
+},
+"OEAB|1798542000": {
+"fog": false,
+"raw": "METAR OEAB 291100Z 18012KT CAVOK 20/06 Q1024 NOSIG"
+},
+"OEAB|1798545600": {
+"fog": false,
+"raw": "METAR OEAB 291200Z 20014KT CAVOK 19/07 Q1024 NOSIG"
 },
 "OEAH|1796562000": {
 "fog": false,
@@ -13979,6 +14133,30 @@
 "fog": false,
 "raw": "METAR OEAH 290600Z 17009KT CAVOK 17/01 Q1019 NOSIG"
 },
+"OEAH|1798527600": {
+"fog": false,
+"raw": "METAR OEAH 290700Z 17010KT 9999 FEW040 SCT100 17/01 Q1019 NOSIG"
+},
+"OEAH|1798531200": {
+"fog": false,
+"raw": "METAR OEAH 290800Z 18014KT CAVOK 22/02 Q1018 NOSIG"
+},
+"OEAH|1798534800": {
+"fog": false,
+"raw": "METAR OEAH 290900Z 17020KT CAVOK 24/04 Q1017 NOSIG"
+},
+"OEAH|1798538400": {
+"fog": false,
+"raw": "METAR OEAH 291000Z 16017KT CAVOK 25/03 Q1016 NOSIG"
+},
+"OEAH|1798542000": {
+"fog": false,
+"raw": "METAR OEAH 291100Z 18017KT 9999 FEW045 SCT100 26/04 Q1016 NOSIG"
+},
+"OEAH|1798545600": {
+"fog": false,
+"raw": "METAR OEAH 291200Z 17014KT CAVOK 26/05 Q1015 NOSIG"
+},
 "OEBA|1796907600": {
 "fog": false,
 "raw": "METAR OEBA 101300Z 20013KT CAVOK 22/10 Q1020 NOSIG"
@@ -15778,6 +15956,30 @@
 "OEBA|1798524000": {
 "fog": false,
 "raw": "METAR OEBA 290600Z 06003KT CAVOK 18/02 Q1023 NOSIG"
+},
+"OEBA|1798527600": {
+"fog": false,
+"raw": "METAR OEBA 290700Z 02003KT CAVOK 20/01 Q1023 NOSIG"
+},
+"OEBA|1798531200": {
+"fog": false,
+"raw": "METAR OEBA 290800Z 15003KT CAVOK 21/M01 Q1023 NOSIG"
+},
+"OEBA|1798534800": {
+"fog": false,
+"raw": "METAR OEBA 290900Z 11003KT CAVOK 23/02 Q1022 NOSIG"
+},
+"OEBA|1798538400": {
+"fog": false,
+"raw": "METAR OEBA 291000Z 16009KT CAVOK 24/01 Q1021 NOSIG"
+},
+"OEBA|1798542000": {
+"fog": false,
+"raw": "METAR OEBA 291100Z 18009KT CAVOK 25/01 Q1020 NOSIG"
+},
+"OEBA|1798545600": {
+"fog": false,
+"raw": "METAR OEBA 291200Z 16009KT CAVOK 24/03 Q1020 NOSIG"
 },
 "OEDF|1796562000": {
 "fog": false,
@@ -18003,6 +18205,30 @@
 "fog": false,
 "raw": "METAR OEDF 290600Z 19014KT 9999 SCT040 19/09 Q1018 NOSIG"
 },
+"OEDF|1798527600": {
+"fog": false,
+"raw": "METAR OEDF 290700Z 19014KT 9999 FEW040 21/06 Q1018 NOSIG"
+},
+"OEDF|1798531200": {
+"fog": false,
+"raw": "METAR OEDF 290800Z 16016KT 130V210 9999 FEW040 24/05 Q1017 NOSIG"
+},
+"OEDF|1798534800": {
+"fog": false,
+"raw": "METAR OEDF 290900Z 17017KT 130V230 9999 FEW040 25/02 Q1016 NOSIG"
+},
+"OEDF|1798538400": {
+"fog": false,
+"raw": "METAR OEDF 291000Z 17016KT 140V230 CAVOK 26/02 Q1015 NOSIG"
+},
+"OEDF|1798542000": {
+"fog": false,
+"raw": "METAR OEDF 291100Z 17016KT 140V210 CAVOK 26/04 Q1015 NOSIG"
+},
+"OEDF|1798545600": {
+"fog": false,
+"raw": "METAR OEDF 291200Z 16014KT 110V180 9999 FEW040 SCT200 25/06 Q1015 NOSIG"
+},
 "OEGN|1796907600": {
 "fog": false,
 "raw": "METAR OEGN 101300Z 30011KT CAVOK 30/23 Q1013 NOSIG"
@@ -19803,6 +20029,30 @@
 "fog": false,
 "raw": "METAR OEGN 290600Z 14004KT 9999 FEW030 27/21 Q1017 NOSIG"
 },
+"OEGN|1798527600": {
+"fog": false,
+"raw": "METAR OEGN 290700Z 17006KT 9999 FEW030 29/23 Q1018 NOSIG"
+},
+"OEGN|1798531200": {
+"fog": false,
+"raw": "METAR OEGN 290800Z 20007KT 9999 FEW030 29/22 Q1017 NOSIG"
+},
+"OEGN|1798534800": {
+"fog": false,
+"raw": "METAR OEGN 290900Z 19006KT 9999 SCT030 29/23 Q1017 NOSIG"
+},
+"OEGN|1798538400": {
+"fog": false,
+"raw": "METAR OEGN 291000Z 19007KT 9999 SCT030 30/23 Q1016 NOSIG"
+},
+"OEGN|1798542000": {
+"fog": false,
+"raw": "METAR OEGN 291100Z 21007KT 9999 SCT030 29/21 Q1015 NOSIG"
+},
+"OEGN|1798545600": {
+"fog": false,
+"raw": "METAR OEGN 291200Z 23006KT 9999 SCT030 30/22 Q1014 NOSIG"
+},
 "OEGS|1796907600": {
 "fog": false,
 "raw": "METAR OEGS 101300Z 07008KT CAVOK 14/M03 Q1023 NOSIG"
@@ -21602,6 +21852,30 @@
 "OEGS|1798524000": {
 "fog": false,
 "raw": "METAR OEGS 290600Z 02008KT 9999 SCT040 15/01 Q1020 NOSIG"
+},
+"OEGS|1798527600": {
+"fog": false,
+"raw": "METAR OEGS 290700Z 03009KT 9999 SCT040 16/M01 Q1021 NOSIG"
+},
+"OEGS|1798531200": {
+"fog": false,
+"raw": "METAR OEGS 290800Z 03010KT 9999 SCT040 18/M02 Q1020 NOSIG"
+},
+"OEGS|1798534800": {
+"fog": false,
+"raw": "METAR OEGS 290900Z 06008KT 9999 FEW040 19/M01 Q1019 NOSIG"
+},
+"OEGS|1798538400": {
+"fog": false,
+"raw": "METAR OEGS 291000Z 04007KT 9999 FEW040 20/M01 Q1018 NOSIG"
+},
+"OEGS|1798542000": {
+"fog": false,
+"raw": "METAR OEGS 291100Z 06008KT CAVOK 20/M02 Q1017 NOSIG"
+},
+"OEGS|1798545600": {
+"fog": false,
+"raw": "METAR OEGS 291200Z 08007KT CAVOK 21/M01 Q1017 NOSIG"
 },
 "OEHL|1796907600": {
 "fog": false,
@@ -23406,6 +23680,30 @@
 "OEHL|1798524000": {
 "fog": false,
 "raw": "METAR OEHL 290600Z 00000KT CAVOK 11/00 Q1022 NOSIG"
+},
+"OEHL|1798527600": {
+"fog": false,
+"raw": "METAR OEHL 290700Z 07006KT CAVOK 12/M01 Q1022 NOSIG"
+},
+"OEHL|1798531200": {
+"fog": false,
+"raw": "METAR OEHL 290800Z 09004KT CAVOK 14/M01 Q1022 NOSIG"
+},
+"OEHL|1798534800": {
+"fog": false,
+"raw": "METAR OEHL 290900Z 08006KT CAVOK 15/M02 Q1021 NOSIG"
+},
+"OEHL|1798538400": {
+"fog": false,
+"raw": "METAR OEHL 291000Z 08004KT CAVOK 15/M01 Q1019 NOSIG"
+},
+"OEHL|1798542000": {
+"fog": false,
+"raw": "METAR OEHL 291100Z 09004KT CAVOK 16/M01 Q1018 NOSIG"
+},
+"OEHL|1798545600": {
+"fog": false,
+"raw": "METAR OEHL 291200Z 15004KT CAVOK 17/00 Q1018 NOSIG"
 },
 "OEJN|1796562000": {
 "fog": false,
@@ -25595,6 +25893,30 @@
 "fog": false,
 "raw": "METAR OEJN 290600Z 01007KT 9999 FEW040 25/15 Q1016 NOSIG"
 },
+"OEJN|1798527600": {
+"fog": false,
+"raw": "METAR OEJN 290700Z 35011KT 9999 SCT040 26/15 Q1017 NOSIG"
+},
+"OEJN|1798531200": {
+"fog": false,
+"raw": "METAR OEJN 290800Z 33010KT 9999 SCT040 27/14 Q1016 NOSIG"
+},
+"OEJN|1798534800": {
+"fog": false,
+"raw": "METAR OEJN 290900Z 35008KT 9999 FEW040 28/14 Q1015 NOSIG"
+},
+"OEJN|1798538400": {
+"fog": false,
+"raw": "METAR OEJN 291000Z 35009KT CAVOK 29/15 Q1014 NOSIG"
+},
+"OEJN|1798542000": {
+"fog": false,
+"raw": "METAR OEJN 291100Z 32010KT CAVOK 29/15 Q1013 NOSIG"
+},
+"OEJN|1798545600": {
+"fog": false,
+"raw": "METAR OEJN 291200Z 32013KT CAVOK 28/16 Q1013 NOSIG"
+},
 "OEMA|1796907600": {
 "fog": false,
 "raw": "METAR OEMA 101300Z 09006KT CAVOK 22/00 Q1019 NOSIG"
@@ -27395,6 +27717,30 @@
 "fog": false,
 "raw": "METAR OEMA 290600Z 04002KT CAVOK 19/06 Q1020 NOSIG"
 },
+"OEMA|1798527600": {
+"fog": false,
+"raw": "METAR OEMA 290700Z VRB02KT CAVOK 20/08 Q1020 NOSIG"
+},
+"OEMA|1798531200": {
+"fog": false,
+"raw": "METAR OEMA 290800Z VRB02KT CAVOK 22/09 Q1020 NOSIG"
+},
+"OEMA|1798534800": {
+"fog": false,
+"raw": "METAR OEMA 290900Z 14005KT 9999 FEW040 24/09 Q1018 NOSIG"
+},
+"OEMA|1798538400": {
+"fog": false,
+"raw": "METAR OEMA 291000Z 22005KT 9999 SCT035 24/11 Q1017 NOSIG"
+},
+"OEMA|1798542000": {
+"fog": false,
+"raw": "METAR OEMA 291100Z 22005KT 9999 SCT035 25/10 Q1016 NOSIG"
+},
+"OEMA|1798545600": {
+"fog": false,
+"raw": "METAR OEMA 291200Z 21005KT 9999 SCT035 26/10 Q1015 NOSIG"
+},
 "OENG|1796911200": {
 "fog": false,
 "raw": "METAR OENG 101400Z 08006KT 2000 DU NSC 19/04 Q1021 NOSIG"
@@ -29190,6 +29536,30 @@
 "OENG|1798524000": {
 "fog": false,
 "raw": "METAR OENG 290600Z 18002KT CAVOK 18/M08 Q1022 NOSIG"
+},
+"OENG|1798527600": {
+"fog": false,
+"raw": "METAR OENG 290700Z 13004KT CAVOK 22/M08 Q1022 NOSIG"
+},
+"OENG|1798531200": {
+"fog": false,
+"raw": "METAR OENG 290800Z 00000KT CAVOK 24/M08 Q1021 NOSIG"
+},
+"OENG|1798534800": {
+"fog": false,
+"raw": "METAR OENG 290900Z 20004KT CAVOK 25/M08 Q1021 NOSIG"
+},
+"OENG|1798538400": {
+"fog": false,
+"raw": "METAR OENG 291000Z 10004KT CAVOK 26/M08 Q1020 NOSIG"
+},
+"OENG|1798542000": {
+"fog": false,
+"raw": "METAR OENG 291100Z 05004KT CAVOK 28/M07 Q1018 NOSIG"
+},
+"OENG|1798545600": {
+"fog": false,
+"raw": "METAR OENG 291200Z 08004KT CAVOK 28/M09 Q1018 NOSIG"
 },
 "OERF|1796907600": {
 "fog": false,
@@ -30991,6 +31361,30 @@
 "fog": false,
 "raw": "METAR OERF 290600Z 25003KT CAVOK 10/M01 Q1021 NOSIG"
 },
+"OERF|1798527600": {
+"fog": false,
+"raw": "METAR OERF 290700Z 31006KT CAVOK 12/01 Q1021 NOSIG"
+},
+"OERF|1798531200": {
+"fog": false,
+"raw": "METAR OERF 290800Z 32006KT CAVOK 15/03 Q1020 NOSIG"
+},
+"OERF|1798534800": {
+"fog": false,
+"raw": "METAR OERF 290900Z 33006KT CAVOK 16/03 Q1019 NOSIG"
+},
+"OERF|1798538400": {
+"fog": false,
+"raw": "METAR OERF 291000Z 32006KT CAVOK 17/03 Q1018 NOSIG"
+},
+"OERF|1798542000": {
+"fog": false,
+"raw": "METAR OERF 291100Z 30005KT CAVOK 18/02 Q1018 NOSIG"
+},
+"OERF|1798545600": {
+"fog": false,
+"raw": "METAR OERF 291200Z 28005KT CAVOK 18/02 Q1018 NOSIG"
+},
 "OERK|1796911200": {
 "fog": false,
 "raw": "METAR OERK 101400Z 02008KT CAVOK 13/M07 Q1024 NOSIG"
@@ -32790,6 +33184,30 @@
 "OERK|1798524000": {
 "fog": false,
 "raw": "METAR OERK 290600Z 09004KT 9999 SCT040 17/00 Q1020 NOSIG"
+},
+"OERK|1798527600": {
+"fog": false,
+"raw": "METAR OERK 290700Z VRB02KT 9999 SCT040 21/M01 Q1020 NOSIG"
+},
+"OERK|1798531200": {
+"fog": false,
+"raw": "METAR OERK 290800Z VRB02KT 9999 SCT040 22/M01 Q1019 NOSIG"
+},
+"OERK|1798534800": {
+"fog": false,
+"raw": "METAR OERK 290900Z 26005KT 9999 SCT040 24/M03 Q1018 NOSIG"
+},
+"OERK|1798538400": {
+"fog": false,
+"raw": "METAR OERK 291000Z 26006KT 9999 FEW040 25/M03 Q1017 NOSIG"
+},
+"OERK|1798542000": {
+"fog": false,
+"raw": "METAR OERK 291100Z 29003KT 9999 FEW040 25/M03 Q1016 NOSIG"
+},
+"OERK|1798545600": {
+"fog": false,
+"raw": "METAR OERK 291200Z 18002KT 9999 SCT040 25/M03 Q1016 NOSIG"
 },
 "OERR|1796911200": {
 "fog": false,
@@ -34599,6 +35017,30 @@
 "fog": false,
 "raw": "METAR OERR 290600Z 23007KT CAVOK 09/03 Q1020 NOSIG"
 },
+"OERR|1798527600": {
+"fog": false,
+"raw": "METAR OERR 290700Z 24010KT CAVOK 11/03 Q1020 NOSIG"
+},
+"OERR|1798531200": {
+"fog": false,
+"raw": "METAR OERR 290800Z 26010KT CAVOK 14/03 Q1020 NOSIG"
+},
+"OERR|1798534800": {
+"fog": false,
+"raw": "METAR OERR 290900Z 24008KT CAVOK 15/03 Q1019 NOSIG"
+},
+"OERR|1798538400": {
+"fog": false,
+"raw": "METAR OERR 291000Z 24009KT CAVOK 17/03 Q1018 NOSIG"
+},
+"OERR|1798542000": {
+"fog": false,
+"raw": "METAR OERR 291100Z 24010KT 9999 FEW030 17/02 Q1017 NOSIG"
+},
+"OERR|1798545600": {
+"fog": false,
+"raw": "METAR OERR 291200Z 24007KT 9999 FEW030 17/02 Q1017 NOSIG"
+},
 "OETF|1796907600": {
 "fog": false,
 "raw": "METAR OETF 101300Z 02007KT 5000 DU FEW030 22/05 Q1020 NOSIG"
@@ -36403,6 +36845,30 @@
 "fog": false,
 "raw": "METAR OETF 290600Z 18003KT CAVOK 17/13 Q1022 NOSIG"
 },
+"OETF|1798527600": {
+"fog": false,
+"raw": "METAR OETF 290700Z 16010KT CAVOK 20/08 Q1022 NOSIG"
+},
+"OETF|1798531200": {
+"fog": false,
+"raw": "METAR OETF 290800Z 22010KT CAVOK 22/05 Q1022 NOSIG"
+},
+"OETF|1798534800": {
+"fog": false,
+"raw": "METAR OETF 290900Z 22005KT CAVOK 23/07 Q1021 NOSIG"
+},
+"OETF|1798538400": {
+"fog": false,
+"raw": "METAR OETF 291000Z 33009KT CAVOK 23/10 Q1020 NOSIG"
+},
+"OETF|1798542000": {
+"fog": false,
+"raw": "METAR OETF 291100Z 35011KT 9999 FEW030 23/12 Q1019 NOSIG"
+},
+"OETF|1798545600": {
+"fog": false,
+"raw": "METAR OETF 291200Z 28009KT 9999 SCT030 23/10 Q1019 NOSIG"
+},
 "OKKK|1797832800": {
 "fog": false,
 "raw": "METAR OKKK 210600Z 27004KT CAVOK 11/02 Q1030 NOSIG"
@@ -37174,6 +37640,30 @@
 "OKKK|1798524000": {
 "fog": false,
 "raw": "METAR OKKK 290600Z 12013KT CAVOK 19/12 Q1018 NOSIG"
+},
+"OKKK|1798527600": {
+"fog": false,
+"raw": "METAR OKKK 290700Z 15014KT CAVOK 21/11 Q1018 NOSIG"
+},
+"OKKK|1798531200": {
+"fog": false,
+"raw": "METAR OKKK 290800Z 15013KT CAVOK 22/09 Q1017 NOSIG"
+},
+"OKKK|1798534800": {
+"fog": false,
+"raw": "METAR OKKK 290900Z 28005KT CAVOK 23/09 Q1016 NOSIG"
+},
+"OKKK|1798538400": {
+"fog": false,
+"raw": "METAR OKKK 291000Z 11009KT CAVOK 22/09 Q1016 NOSIG"
+},
+"OKKK|1798542000": {
+"fog": false,
+"raw": "METAR OKKK 291100Z 11013KT CAVOK 23/06 Q1015 NOSIG"
+},
+"OKKK|1798545600": {
+"fog": false,
+"raw": "METAR OKKK 291200Z 11010KT CAVOK 22/09 Q1015 NOSIG"
 },
 "OTHH|1796562000": {
 "fog": false,
@@ -39354,6 +39844,30 @@
 "OTHH|1798524000": {
 "fog": false,
 "raw": "METAR OTHH 290600Z 16012KT CAVOK 21/15 Q1020 NOSIG"
+},
+"OTHH|1798527600": {
+"fog": false,
+"raw": "METAR OTHH 290700Z 16013KT CAVOK 22/14 Q1020 NOSIG"
+},
+"OTHH|1798531200": {
+"fog": false,
+"raw": "METAR OTHH 290800Z 16013KT CAVOK 23/10 Q1019 NOSIG"
+},
+"OTHH|1798534800": {
+"fog": false,
+"raw": "METAR OTHH 290900Z 16013KT CAVOK 23/11 Q1019 NOSIG"
+},
+"OTHH|1798538400": {
+"fog": false,
+"raw": "METAR OTHH 291000Z 15012KT CAVOK 23/10 Q1018 NOSIG"
+},
+"OTHH|1798542000": {
+"fog": false,
+"raw": "METAR OTHH 291100Z 16013KT CAVOK 23/11 Q1017 NOSIG"
+},
+"OTHH|1798545600": {
+"fog": false,
+"raw": "METAR OTHH 291200Z 16011KT CAVOK 23/11 Q1017 NOSIG"
 }
 },
 "phen": {
@@ -41025,6 +41539,28 @@
 "spread": 15.4,
 "vis": 14.0,
 "vis_c": 35.2
+},
+"الأحساء|2026-12-30T03:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 5,
+"pm10": 85,
+"pm25": 21,
+"rh": 35,
+"spread": 15.5,
+"vis": 17.6,
+"vis_c": 39.0
+},
+"الأحساء|2026-12-30T06:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 7,
+"pm10": 90,
+"pm25": 21,
+"rh": 29,
+"spread": 18.6,
+"vis": 23.1,
+"vis_c": 45.8
 },
 "الجبيل|2026-12-10T12:00:00+00:00": {
 "code": "SKC",
@@ -42703,6 +43239,28 @@
 "vis": 10.5,
 "vis_c": 9.2
 },
+"الجبيل|2026-12-30T03:00:00+00:00": {
+"code": "DU",
+"code_c": "DU",
+"kn": 15,
+"pm10": 152,
+"pm25": 35,
+"rh": 66,
+"spread": 6.6,
+"vis": 7.1,
+"vis_c": 4.0
+},
+"الجبيل|2026-12-30T06:00:00+00:00": {
+"code": "DU",
+"code_c": "BLDU",
+"kn": 16,
+"pm10": 125,
+"pm25": 31,
+"rh": 71,
+"spread": 5.3,
+"vis": 7.7,
+"vis_c": 3.8
+},
 "الدمام|2026-12-10T12:00:00+00:00": {
 "code": "DU",
 "kn": 20,
@@ -44375,6 +44933,28 @@
 "spread": 6.4,
 "vis": 7.3,
 "vis_c": 14.0
+},
+"الدمام|2026-12-30T03:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 10,
+"pm10": 91,
+"pm25": 23,
+"rh": 64,
+"spread": 7.0,
+"vis": 13.7,
+"vis_c": 20.1
+},
+"الدمام|2026-12-30T06:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 6,
+"pm10": 102,
+"pm25": 27,
+"rh": 53,
+"spread": 9.8,
+"vis": 13.0,
+"vis_c": 20.7
 },
 "الدوحة|2026-12-10T12:00:00+00:00": {
 "code": "DU",
@@ -46072,6 +46652,28 @@
 "spread": 5.2,
 "vis": 15.3,
 "vis_c": 11.9
+},
+"الدوحة|2026-12-30T03:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 9,
+"pm10": 54,
+"pm25": 16,
+"rh": 69,
+"spread": 5.8,
+"vis": 19.0,
+"vis_c": 13.1
+},
+"الدوحة|2026-12-30T06:00:00+00:00": {
+"code": "SKC",
+"code_c": "SKC",
+"kn": 10,
+"pm10": 46,
+"pm25": 12,
+"rh": 46,
+"spread": 12.3,
+"vis": 31.0,
+"vis_c": 22.4
 },
 "جدة|2026-12-10T12:00:00+00:00": {
 "code": "DU",
@@ -47773,6 +48375,28 @@
 "spread": 8.6,
 "vis": 21.3,
 "vis_c": 3.4
+},
+"جدة|2026-12-30T03:00:00+00:00": {
+"code": "SKC",
+"code_c": "DU",
+"kn": 10,
+"pm10": 54,
+"pm25": 16,
+"rh": 59,
+"spread": 8.4,
+"vis": 23.5,
+"vis_c": 3.3
+},
+"جدة|2026-12-30T06:00:00+00:00": {
+"code": "SKC",
+"code_c": "DU",
+"kn": 13,
+"pm10": 54,
+"pm25": 16,
+"rh": 52,
+"spread": 10.3,
+"vis": 24.7,
+"vis_c": 4.2
 }
 },
 "storm": {
@@ -48565,6 +49189,18 @@
 },
 "أبها|2026-12-30T00:00:00+00:00": {
 "dust": 3.3,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"أبها|2026-12-30T03:00:00+00:00": {
+"dust": 3.6,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"أبها|2026-12-30T06:00:00+00:00": {
+"dust": 3.8,
 "rain": 0.0,
 "ts": 0.0,
 "v": 2
@@ -49383,6 +50019,18 @@
 "ts": 0.0,
 "v": 2
 },
+"الأحساء|2026-12-30T03:00:00+00:00": {
+"dust": 73.9,
+"rain": 0.0,
+"ts": 15,
+"v": 2
+},
+"الأحساء|2026-12-30T06:00:00+00:00": {
+"dust": 79.5,
+"rain": 0.0,
+"ts": 15,
+"v": 2
+},
 "الباحة|2026-12-11T18:00:00+00:00": {
 "dust": 4.4,
 "rain": null,
@@ -50172,6 +50820,18 @@
 },
 "الباحة|2026-12-30T00:00:00+00:00": {
 "dust": 5.2,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الباحة|2026-12-30T03:00:00+00:00": {
+"dust": 4.8,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الباحة|2026-12-30T06:00:00+00:00": {
+"dust": 4.5,
 "rain": 0.0,
 "ts": 0.0,
 "v": 2
@@ -50990,6 +51650,18 @@
 "ts": 0.0,
 "v": 2
 },
+"الجبيل|2026-12-30T03:00:00+00:00": {
+"dust": 170.4,
+"rain": 0.0,
+"ts": 100.0,
+"v": 2
+},
+"الجبيل|2026-12-30T06:00:00+00:00": {
+"dust": 97.5,
+"rain": 0.4375,
+"ts": 100.0,
+"v": 2
+},
 "الدمام|2026-12-11T00:00:00+00:00": {
 "rain": null,
 "ts": 0.0
@@ -51801,6 +52473,18 @@
 "الدمام|2026-12-30T00:00:00+00:00": {
 "dust": 118.7,
 "rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الدمام|2026-12-30T03:00:00+00:00": {
+"dust": 63.7,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الدمام|2026-12-30T06:00:00+00:00": {
+"dust": 77.8,
+"rain": 0.3125,
 "ts": 0.0,
 "v": 2
 },
@@ -52618,6 +53302,18 @@
 "ts": 0.0,
 "v": 2
 },
+"الدوحة|2026-12-30T03:00:00+00:00": {
+"dust": 19.4,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الدوحة|2026-12-30T06:00:00+00:00": {
+"dust": 27.8,
+"rain": 0.0,
+"ts": 15,
+"v": 2
+},
 "الرياض|2026-12-11T18:00:00+00:00": {
 "dust": 5.1,
 "rain": null,
@@ -53411,6 +54107,18 @@
 "ts": 0.0,
 "v": 2
 },
+"الرياض|2026-12-30T03:00:00+00:00": {
+"dust": 114.2,
+"rain": 0.0,
+"ts": 15,
+"v": 2
+},
+"الرياض|2026-12-30T06:00:00+00:00": {
+"dust": 34.3,
+"rain": 0.0,
+"ts": 15,
+"v": 2
+},
 "الطائف|2026-12-11T18:00:00+00:00": {
 "dust": 5.9,
 "rain": null,
@@ -54200,6 +54908,18 @@
 },
 "الطائف|2026-12-30T00:00:00+00:00": {
 "dust": 13.4,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الطائف|2026-12-30T03:00:00+00:00": {
+"dust": 11.7,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الطائف|2026-12-30T06:00:00+00:00": {
+"dust": 6.5,
 "rain": 0.0,
 "ts": 0.0,
 "v": 2
@@ -54997,6 +55717,18 @@
 "ts": 15,
 "v": 2
 },
+"القصيم|2026-12-30T03:00:00+00:00": {
+"dust": 65.6,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"القصيم|2026-12-30T06:00:00+00:00": {
+"dust": 100.7,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
 "الكويت|2026-12-11T18:00:00+00:00": {
 "dust": 15.2,
 "rain": null,
@@ -55788,6 +56520,18 @@
 "dust": 51.4,
 "rain": 0.0,
 "ts": 0.0,
+"v": 2
+},
+"الكويت|2026-12-30T03:00:00+00:00": {
+"dust": 49.2,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"الكويت|2026-12-30T06:00:00+00:00": {
+"dust": 58.6,
+"rain": 0.0,
+"ts": 15,
 "v": 2
 },
 "المدينة|2026-12-11T18:00:00+00:00": {
@@ -56583,6 +57327,18 @@
 "ts": 0.0,
 "v": 2
 },
+"المدينة|2026-12-30T03:00:00+00:00": {
+"dust": 14.5,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"المدينة|2026-12-30T06:00:00+00:00": {
+"dust": 16.2,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
 "جازان|2026-12-11T18:00:00+00:00": {
 "dust": 3.0,
 "rain": null,
@@ -57371,6 +58127,18 @@
 "v": 2
 },
 "جازان|2026-12-30T00:00:00+00:00": {
+"dust": 2.4,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"جازان|2026-12-30T03:00:00+00:00": {
+"dust": 2.5,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"جازان|2026-12-30T06:00:00+00:00": {
 "dust": 2.4,
 "rain": 0.0,
 "ts": 0.0,
@@ -58190,6 +58958,18 @@
 "ts": 0.0,
 "v": 2
 },
+"جدة|2026-12-30T03:00:00+00:00": {
+"dust": 15.6,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"جدة|2026-12-30T06:00:00+00:00": {
+"dust": 19.4,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
 "حائل|2026-12-11T18:00:00+00:00": {
 "dust": 57.4,
 "rain": null,
@@ -58979,6 +59759,18 @@
 },
 "حائل|2026-12-30T00:00:00+00:00": {
 "dust": 53.4,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"حائل|2026-12-30T03:00:00+00:00": {
+"dust": 60.7,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"حائل|2026-12-30T06:00:00+00:00": {
+"dust": 67.1,
 "rain": 0.0,
 "ts": 0.0,
 "v": 2
@@ -59776,6 +60568,18 @@
 "ts": 15,
 "v": 2
 },
+"رفحاء|2026-12-30T03:00:00+00:00": {
+"dust": 27.0,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"رفحاء|2026-12-30T06:00:00+00:00": {
+"dust": 28.3,
+"rain": 0.0,
+"ts": 7.770568847656249,
+"v": 2
+},
 "عرعر|2026-12-11T18:00:00+00:00": {
 "dust": 0.0,
 "rain": null,
@@ -60565,6 +61369,18 @@
 },
 "عرعر|2026-12-30T00:00:00+00:00": {
 "dust": 8.1,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"عرعر|2026-12-30T03:00:00+00:00": {
+"dust": 8.3,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"عرعر|2026-12-30T06:00:00+00:00": {
+"dust": 7.2,
 "rain": 0.0,
 "ts": 0.0,
 "v": 2
@@ -61360,6 +62176,18 @@
 "dust": 8.3,
 "rain": 0.0,
 "ts": 4.708189544677741,
+"v": 2
+},
+"نجران|2026-12-30T03:00:00+00:00": {
+"dust": 8.6,
+"rain": 0.0,
+"ts": 0.0,
+"v": 2
+},
+"نجران|2026-12-30T06:00:00+00:00": {
+"dust": 7.6,
+"rain": 0.0,
+"ts": 0.0,
 "v": 2
 }
 }
